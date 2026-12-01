@@ -16,7 +16,7 @@ export const CATEGORY_SLUGS = [
 export type CategorySlug = (typeof CATEGORY_SLUGS)[number];
 
 /** Нүүр хуудас болон толгойн цэснээс нуух ангиллууд (бараа нь /products дээр хэвээр) */
-export const HOME_HIDDEN_CATEGORIES: readonly CategorySlug[] = ["accessories", "collectibles", "antiques", "toys"];
+export const HOME_HIDDEN_CATEGORIES: readonly CategorySlug[] = ["accessories", "collectibles", "antiques", "toys", "media"];
 export const VISIBLE_CATEGORY_SLUGS: readonly CategorySlug[] = CATEGORY_SLUGS.filter(
   (c) => !HOME_HIDDEN_CATEGORIES.includes(c),
 );

@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="182" rx="62" ry="6" fill="#2A2019" opacity="0.14"/><path d="M70 76 C38 82 38 142 64 152" stroke="#8A5126" stroke-width="7" fill="none"/><path d="M130 82 L166 60 L170 67 L134 94 Z" fill="#8A5126"/><path d="M70 60 L130 60 L140 176 L60 176 Z" fill="#A3622F"/><rect x="66" y="96" width="68" height="7" fill="#C9A15A"/><rect x="62" y="144" width="76" height="7" fill="#C9A15A"/><path d="M64 61 Q100 26 136 61 Z" fill="#8A5126"/><circle cx="100" cy="36" r="7" fill="#C9A15A"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><pattern id="h-jug" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#1a1a1a" stroke-width="0.9" opacity="0.55"/></pattern><pattern id="x-jug" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#1a1a1a" stroke-width="0.9" opacity="0.5"/></pattern></defs><ellipse cx="104" cy="180" rx="56" ry="6" fill="#b5b5b5" opacity="0.35"/><ellipse cx="104" cy="180" rx="39" ry="3.5" fill="#b5b5b5" opacity="0.3"/><g stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+<path d="M136 72 Q170 74 164 108 Q158 136 128 136" fill="none" stroke="#1a1a1a" stroke-width="9"/>
+<path d="M136 72 Q170 74 164 108 Q158 136 128 136" fill="none" stroke="#a8a6a1" stroke-width="5"/>
+<path d="M76 40 H124 L120 56 Q148 76 146 118 Q144 168 100 170 Q56 168 54 118 Q52 76 80 56 Z" fill="#d9d7d3"/>
+<path d="M124 64 Q148 80 146 118 Q144 164 104 170 Q132 152 132 114 Q132 82 118 66 Z" fill="url(#h-jug)" stroke="none"/>
+<path d="M70 40 H130 L126 48 H74 Z" fill="#a8a6a1"/>
+<path d="M124 40 Q138 36 140 30" fill="none" stroke-width="2"/>
+<path d="M56 100 Q100 110 144 100 L145 116 Q100 126 55 116 Z" fill="#b89b5e"/>
+<path d="M62 108 L68 104 L74 110 L80 104 L86 110 L92 104 L98 110 L104 104 L110 110 L116 104 L122 110 L128 104 L134 110 L140 106" fill="none" stroke="#d9d7d3" stroke-width="1.2"/>
+<path d="M64 140 Q100 150 136 140" fill="none" stroke-width="1" opacity="0.7"/>
+</g></svg>

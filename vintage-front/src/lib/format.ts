@@ -14,16 +14,11 @@ export function isIllustration(src: string): boolean {
   return src.startsWith("/items/");
 }
 
-const TONES: [string, string][] = [
-  ["#F7F6F4", "#ECEAE6"],
-  ["#F5F4F1", "#E9E7E2"],
-  ["#F8F7F5", "#EDEBE7"],
-  ["#F4F3F0", "#E7E5E0"],
-];
+const TONES: [string, string][] = [["var(--tone-wall)", "var(--tone-floor)"]];
 
 /** Студийн хана + шалны хоёр өнгөт дэвсгэр */
 export function toneBackground(tone: number, split = 74): string {
-  const [wall, floor] = TONES[((tone % 4) + 4) % 4];
+  const [wall, floor] = TONES[((tone % TONES.length) + TONES.length) % TONES.length];
   return `linear-gradient(${wall} 0 ${split}%, ${floor} ${split}% 100%)`;
 }
 

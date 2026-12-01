@@ -19,7 +19,7 @@ export default async function SellerLayout({ children }: { children: React.React
   const needsShop = ctx.mode === "live" && !ctx.user.shop;
   return (
     <>
-      <header className="bg-ink text-[#efe8da]">
+      <header className="bg-ink text-on-ink">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link href="/" aria-label="Vintage Mongolia" className="flex items-baseline gap-2.5 text-cream hover:text-cream">
             <span className="font-serif text-[28px] font-medium">Vintage</span>
@@ -28,7 +28,7 @@ export default async function SellerLayout({ children }: { children: React.React
           </Link>
           <div className="flex items-center gap-4 text-sm">
             {shop && (
-              <Link href={`/shops/${shop.slug}`} className="text-[#efe8da] underline hover:text-white">
+              <Link href={`/shops/${shop.slug}`} className="text-on-ink underline hover:underline">
                 {t.viewMyShop}
               </Link>
             )}
@@ -40,7 +40,7 @@ export default async function SellerLayout({ children }: { children: React.React
             )}
             {ctx.mode === "live" && (
               <form action={logoutAction}>
-                <button type="submit" className="min-h-9 cursor-pointer text-[#efe8da] underline hover:text-white">
+                <button type="submit" className="min-h-9 cursor-pointer text-on-ink underline hover:underline">
                   {t.logout}
                 </button>
               </form>

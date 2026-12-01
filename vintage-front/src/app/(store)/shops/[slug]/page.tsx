@@ -23,7 +23,7 @@ export default async function ShopPage({ params }: { params: Params }) {
 
   return (
     <div className="container-vm pt-6">
-      <div className="relative h-[clamp(180px,22vw,300px)] overflow-hidden" style={{ background: "linear-gradient(#E3D7C3 0 68%, #CFBFA3 68% 100%)" }}>
+      <div className="relative h-[clamp(180px,22vw,300px)] overflow-hidden" style={{ background: "linear-gradient(var(--tone-wall) 0 68%, var(--banner-floor) 68% 100%)" }}>
         {/* eslint-disable @next/next/no-img-element */}
         {banner[1] && <img src={banner[1].images[0]} alt="" className="absolute right-[30%] bottom-[6%] h-[74%]" />}
         {banner[0] && <img src={banner[0].images[0]} alt="" className="absolute right-[16%] bottom-[6%] h-[84%]" />}

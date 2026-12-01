@@ -120,7 +120,7 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
           {(["A", "B", "C", "D"] as const).map((g) => (
             <label
               key={g}
-              className={`flex cursor-pointer items-start gap-3 border p-3.5 ${g === grade ? "border-olive bg-[#eef0e2]" : "border-edge bg-field"}`}
+              className={`flex cursor-pointer items-start gap-3 border p-3.5 ${g === grade ? "border-olive bg-chip" : "border-edge bg-field"}`}
             >
               <input type="radio" name="grade" value={g} checked={g === grade} onChange={() => setGrade(g)} className="mt-0.5 size-[18px] accent-olive" />
               <span className="flex flex-col gap-1">

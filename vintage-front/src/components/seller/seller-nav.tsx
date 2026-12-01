@@ -22,7 +22,7 @@ export function SellerNav() {
               key={i.href}
               href={i.href}
               aria-current={on ? "page" : undefined}
-              className={`flex min-h-11 items-center justify-between gap-3 rounded-[2px] px-3.5 text-sm font-semibold whitespace-nowrap ${
+              className={`flex min-h-11 items-center justify-between gap-3 rounded-[10px] px-3.5 text-sm font-semibold whitespace-nowrap ${
                 on ? "bg-ink text-cream hover:text-cream" : "text-ink hover:bg-paper"
               }`}
             >

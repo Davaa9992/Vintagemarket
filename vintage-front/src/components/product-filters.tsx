@@ -147,7 +147,7 @@ export function ActiveChips() {
           type="button"
           onClick={c.remove}
           aria-label={`${t.remove}: ${c.label}`}
-          className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-[2px] bg-paper px-3 text-[13px] font-semibold hover:bg-line"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full bg-paper px-3 text-[13px] font-semibold hover:bg-line"
         >
           {c.label}
           <CloseIcon />

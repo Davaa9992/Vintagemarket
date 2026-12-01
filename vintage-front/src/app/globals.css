@@ -2,46 +2,65 @@
 
 /* Vintage Mongolia өнгө, үсгийн токенууд */
 @theme inline {
-  --color-cream: #ffffff;
-  --color-paper: #f6f5f3;
-  --color-field: #ffffff;
-  --color-line: #e7e5e2;
-  --color-line-soft: #f0eeeb;
-  --color-edge: #d4d1cc;
-  --color-ink: #1c1917;
-  --color-ink-2: #3a3531;
-  --color-muted: #57524c;
-  --color-faint: #6b655e;
-  --color-olive: #556036;
-  --color-olive-dark: #465029;
-  --color-olive-soft: #e3e6d3;
-  --color-olive-ink: #3f4826;
-  --color-brick: #a5432e;
-  --color-brick-soft: #f2ddd5;
-  --color-brick-ink: #7a2e1c;
-  --color-sand: #f3efe8;
-  --color-sand-ink: #4e3a22;
-  --color-gold: #c9b98f;
-  --color-night: #1c1917;
+  /* Цайвар, цэвэр палитр + хаан хөх өргөлт. Палитр солиход зөвхөн энэ блокийг өөрчилнө. */
+  --color-page: #ffffff; /* хуудасны дэвсгэр */
+  --color-panel: #f5f5f5; /* ээлжлэх хэсэг, hero, хөл */
+  --color-cream: #ffffff; /* карт, толгой */
+  --color-paper: #fafafa; /* зургийн дэвсгэр, hover */
+  --color-field: #ffffff; /* оролтын талбар */
+  --color-chip: #f1f1f1; /* саарал тэмдэг */
+  --color-line: #e5e5e5;
+  --color-line-soft: #f0f0f0;
+  --color-edge: #d4d4d4;
+  --color-ink: #000000; /* үндсэн текст */
+  --color-ink-2: #262626;
+  --color-on-ink: #ffffff; /* өнгөт/хар дэвсгэр дээрх текст */
+  --color-muted: #525252;
+  --color-faint: #525252;
+  /* Өргөлт: хаан хөх. Хуучин "olive" нэртэй токенууд мөн энэ өнгийг авна. */
+  --color-accent: #3f59f6;
+  --color-accent-dark: #3247c5;
+  --color-accent-soft: #eef1fe;
+  --color-olive: #3f59f6;
+  --color-olive-dark: #3247c5;
+  --color-olive-soft: #eef1fe;
+  --color-olive-ink: #3247c5;
+  --color-brick: #b3261e; /* зөвхөн алдаа */
+  --color-brick-soft: #fbe4e2;
+  --color-brick-ink: #8c1d17;
+  --color-sand: #f5f5f5;
+  --color-sand-ink: #262626;
+  --color-gold: #525252;
+  --color-night: #000000;
+  --color-fresh: #e7f4ea; /* "Шинэ" тэмдэг */
+  --color-fresh-ink: #2f7a46;
 
-  --font-serif: var(--font-cormorant), Georgia, serif;
-  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-serif: var(--font-inter), system-ui, sans-serif;
+  --font-logo: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+:root {
+  /* Барааны зургийн хана/шал (format.ts, баннерууд inline style-оор ашиглана) */
+  --tone-wall: #ffffff;
+  --tone-floor: #fafafa;
+  --banner-floor: #f5f5f5;
 }
 
 html {
-  background: var(--color-cream);
+  background: var(--color-page);
   font-variant-numeric: lining-nums;
 }
 
 body {
-  background: var(--color-cream);
+  background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-olive);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -50,15 +69,15 @@ body {
 }
 
 @utility btn {
-  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-[2px] border px-6 text-sm font-semibold tracking-wide transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border px-5 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility btn-primary {
-  @apply btn border-olive bg-olive text-[#ffffff] hover:border-olive-dark hover:bg-olive-dark hover:text-white;
+  @apply btn border-accent bg-accent text-on-ink hover:border-accent-dark hover:bg-accent-dark hover:text-on-ink;
 }
 
 @utility btn-outline {
-  @apply btn border-ink bg-transparent text-ink hover:bg-ink hover:text-cream;
+  @apply btn border-line bg-cream text-ink hover:border-ink;
 }
 
 @utility btn-cream {
@@ -66,15 +85,15 @@ body {
 }
 
 @utility link-caps {
-  @apply border-b border-current pb-0.5 text-xs font-bold tracking-[0.12em] uppercase;
+  @apply inline-flex min-h-9 items-center rounded-full border border-line bg-cream px-4 text-sm font-semibold text-accent-dark hover:border-accent hover:bg-accent-soft;
 }
 
 @utility eyebrow {
-  @apply text-xs font-bold tracking-[0.14em] uppercase;
+  @apply text-sm font-semibold text-accent-dark uppercase;
 }
 
 @utility field {
-  @apply min-h-12 w-full rounded-[2px] border border-edge bg-field px-3.5 text-[15px] font-medium text-ink placeholder:text-faint;
+  @apply min-h-12 w-full rounded-lg border border-edge bg-field px-3.5 text-[15px] font-medium text-ink placeholder:text-faint;
 }
 
 @utility label {
@@ -85,3 +104,13 @@ body {
   scrollbar-width: none;
 }
 
+
+/* Цэсний холбоос */
+@utility nav-caps {
+  @apply text-sm font-semibold;
+}
+
+/* Хэсгийн гарчиг */
+@utility section-title {
+  @apply font-sans text-[clamp(28px,3.4vw,36px)] leading-tight font-bold tracking-tight;
+}

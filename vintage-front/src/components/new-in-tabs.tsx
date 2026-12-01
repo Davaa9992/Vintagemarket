@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import type { CategorySlug, Product, Seller } from "@/lib/types";
+import { VISIBLE_CATEGORY_SLUGS, type CategorySlug, type Product, type Seller } from "@/lib/types";
 import { CATEGORY_NAMES } from "@/lib/i18n";
 import { useLang } from "./lang-provider";
 import { ProductCard, ProductGrid } from "./product-card";
 
-const TABS: ("all" | CategorySlug)[] = ["all", "clothing", "home", "antiques", "electronics"];
+const TABS: ("all" | CategorySlug)[] = ["all", ...VISIBLE_CATEGORY_SLUGS];
 
 export function NewInTabs({ products, sellers }: { products: Product[]; sellers: Seller[] }) {
   const { lang, t } = useLang();
@@ -16,9 +16,14 @@ export function NewInTabs({ products, sellers }: { products: Product[]; sellers:
 
   return (
     <>
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-4">
-          <h2 className="font-serif text-[40px] font-medium">{t.newIn}</h2>
+      <div className="mb-6 flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="section-title">{t.newIn}</h2>
+          <Link href={tab === "all" ? "/products" : `/products?category=${tab}`} className="link-caps">
+            {t.seeAll}
+          </Link>
+        </div>
+        <div>
           <div role="group" aria-label={t.filters} className="flex flex-wrap gap-2">
             {TABS.map((id) => (
               <button
@@ -26,8 +31,8 @@ export function NewInTabs({ products, sellers }: { products: Product[]; sellers:
                 type="button"
                 aria-pressed={tab === id}
                 onClick={() => setTab(id)}
-                className={`min-h-10 cursor-pointer rounded-full border border-ink px-4 text-[13px] font-semibold ${
-                  tab === id ? "bg-ink text-cream" : "bg-transparent text-ink hover:bg-paper"
+                className={`min-h-9 cursor-pointer rounded-full border px-4 text-[13px] font-medium ${
+                  tab === id ? "border-accent bg-accent text-on-ink" : "border-line bg-cream text-ink hover:border-ink"
                 }`}
               >
                 {id === "all" ? t.all : CATEGORY_NAMES[lang][id]}
@@ -35,13 +40,10 @@ export function NewInTabs({ products, sellers }: { products: Product[]; sellers:
             ))}
           </div>
         </div>
-        <Link href={tab === "all" ? "/products" : `/products?category=${tab}`} className="link-caps">
-          {t.seeAll}
-        </Link>
       </div>
       <ProductGrid min={240}>
-        {list.map((p) => (
-          <ProductCard key={p.id} p={p} lang={lang} t={t} seller={sellerOf(p.seller)} />
+        {list.map((p, i) => (
+          <ProductCard key={p.id} p={p} lang={lang} t={t} seller={sellerOf(p.seller)} isNew={tab === "all" && i < 3} />
         ))}
       </ProductGrid>
     </>

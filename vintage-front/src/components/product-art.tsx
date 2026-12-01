@@ -27,14 +27,14 @@ export function ProductArt({
 }) {
   if (!isIllustration(src)) {
     return (
-      <span className={cx("relative block overflow-hidden bg-paper", ratio, className)}>
+      <span className={cx("relative block overflow-hidden rounded-xl bg-paper", ratio, className)}>
         <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" priority={priority} unoptimized />
       </span>
     );
   }
   const [l, t, w] = zoom ?? [14, 12, 72];
   return (
-    <span className={cx("relative block overflow-hidden", ratio, className)} style={{ background: toneBackground(tone) }}>
+    <span className={cx("relative block overflow-hidden rounded-xl", ratio, className)} style={{ background: toneBackground(tone) }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}

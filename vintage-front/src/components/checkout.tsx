@@ -160,7 +160,7 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
                               {t.remove}
                             </button>
                           </div>
-                          <strong className="text-base whitespace-nowrap">{formatMNT(it.price)}</strong>
+                          <strong className="font-serif text-lg font-semibold whitespace-nowrap">{formatMNT(it.price)}</strong>
                         </div>
                       ))}
                     </div>
@@ -275,7 +275,7 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
 
           {step === 3 && done && (
             <div className="flex flex-col items-start gap-4.5">
-              <span className="flex size-16 items-center justify-center rounded-full bg-olive text-[#ffffff]">
+              <span className="flex size-16 items-center justify-center rounded-full bg-olive text-on-ink">
                 <CheckIcon size={30} />
               </span>
               <h1 className="font-serif text-5xl leading-[1.05] font-medium">{t.orderConfirmed}</h1>
@@ -316,7 +316,7 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
               k={`${t.delivery} (${delivery === "ship" ? `${groups.length} ${t.perShop}` : t.pickup})`}
               v={ship ? formatMNT(ship) : t.free}
             />
-            <div className="flex justify-between gap-3 border-t border-[#c9bda8] pt-3.5 text-lg font-bold">
+            <div className="flex justify-between gap-3 border-t border-edge pt-3.5 text-lg font-bold">
               <span>{t.total}</span>
               <span>{formatMNT(total)}</span>
             </div>
@@ -374,7 +374,7 @@ function Option({
 }) {
   return (
     <label
-      className={`flex cursor-pointer items-start gap-3.5 rounded-[2px] border bg-field p-4.5 ${checked ? "border-olive ring-1 ring-olive" : "border-edge"}`}
+      className={`flex cursor-pointer items-start gap-3.5 rounded-[10px] border bg-field p-4.5 ${checked ? "border-olive ring-1 ring-olive" : "border-edge"}`}
     >
       <input type="radio" name={name} checked={checked} onChange={onChange} className="mt-0.5 size-[18px] accent-olive" />
       <span className="flex flex-col gap-1">

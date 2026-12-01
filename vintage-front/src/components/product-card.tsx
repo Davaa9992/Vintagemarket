@@ -11,40 +11,43 @@ export function ProductCard({
   t,
   seller,
   showCategory = true,
+  isNew = false,
 }: {
   p: Product;
   lang: Lang;
   t: Dict;
   seller?: Seller;
   showCategory?: boolean;
+  /** "Шинэ" тэмдэг харуулах эсэх (хамгийн сүүлд нэмэгдсэн бараа) */
+  isNew?: boolean;
 }) {
   const sold = p.status === "sold";
+  const pill = "rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap";
   return (
-    <article className="flex min-w-0 flex-col gap-3.5">
+    <article className="flex min-w-0 flex-col gap-3 rounded-3xl border border-line bg-cream p-3 sm:p-4">
       <div className="relative">
         <Link href={`/products/${p.slug}`} aria-label={p.name} className="block">
           <ProductArt src={p.images[0]} tone={p.tone} className={sold ? "opacity-60" : undefined} />
-          <span
-            className={
-              sold
-                ? "absolute top-3 left-3 bg-ink px-2 py-1 text-[11px] font-bold tracking-wider text-cream uppercase"
-                : "absolute top-3 left-3 bg-cream px-2 py-1 text-[11px] font-bold tracking-wide"
-            }
-          >
-            {sold ? t.sold : `${p.grade} · ${GRADE_NAMES[lang][p.grade].short}`}
+          <span className="absolute top-2 right-12 left-2 flex flex-wrap gap-1.5">
+            {sold ? (
+              <span className={`${pill} bg-ink tracking-wide text-on-ink uppercase`}>{t.sold}</span>
+            ) : (
+              <>
+                {isNew && <span className={`${pill} bg-fresh tracking-wide text-fresh-ink uppercase`}>{t.newBadge}</span>}
+                <span className={`${pill} bg-chip text-ink`}>{`${p.grade} · ${GRADE_NAMES[lang][p.grade].short}`}</span>
+              </>
+            )}
           </span>
         </Link>
-        {!sold && <FavButton id={p.id} label={t.save} className="absolute top-1 right-1" />}
+        {!sold && <FavButton id={p.id} label={t.save} round className="absolute top-2 right-2" />}
       </div>
-      <div className="flex flex-col gap-1.5">
-        {showCategory && (
-          <span className="text-[11px] font-bold tracking-widest text-muted uppercase">{CATEGORY_NAMES[lang][p.category]}</span>
-        )}
-        <Link href={`/products/${p.slug}`} className="font-serif text-[21px] leading-tight font-medium hover:text-olive">
+      <div className="flex flex-col gap-1">
+        {showCategory && <span className="text-[11px] font-medium tracking-[0.06em] text-muted uppercase">{CATEGORY_NAMES[lang][p.category]}</span>}
+        <Link href={`/products/${p.slug}`} className="text-[15px] leading-snug font-normal hover:underline">
           {p.name}
         </Link>
         <div className="mt-0.5 flex items-baseline justify-between gap-2">
-          <span className="text-[15px] font-bold">{formatMNT(p.price)}</span>
+          <span className="text-[17px] font-semibold">{formatMNT(p.price)}</span>
           {seller && <span className="truncate text-xs text-muted">{seller.name}</span>}
         </div>
       </div>
@@ -54,7 +57,7 @@ export function ProductCard({
 
 export function ProductGrid({ children, min = 230 }: { children: React.ReactNode; min?: number }) {
   return (
-    <div className="grid gap-x-4 gap-y-10 sm:gap-x-6" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${min}px, 44%), 1fr))` }}>
+    <div className="grid gap-3 sm:gap-5" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${min}px, 44%), 1fr))` }}>
       {children}
     </div>
   );

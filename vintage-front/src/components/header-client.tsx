@@ -6,7 +6,7 @@ import { BagIcon, HeartIcon } from "./icons";
 
 const Badge = ({ n }: { n: number }) =>
   n > 0 ? (
-    <span className="absolute top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-olive px-1 text-[10px] font-bold text-[#ffffff]">
+    <span className="absolute top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[10px] font-bold text-on-ink">
       {n}
     </span>
   ) : null;
@@ -39,8 +39,14 @@ export function FavCount({ label }: { label: string }) {
 export function HomeNavLink({ label }: { label: string }) {
   const active = usePathname() === "/";
   return (
-    <Link href="/" aria-current={active ? "page" : undefined} className={active ? "font-bold" : undefined}>
+    <Link href="/" aria-current={active ? "page" : undefined} className={active ? "font-bold text-accent-dark" : undefined}>
       {label}
     </Link>
   );
+}
+
+/** Нүүр хуудсан дээр толгой hero самбар дээр давхарлана, бусад хуудсанд цагаан дэвсгэртэй */
+export function HeaderShell({ children }: { children: React.ReactNode }) {
+  const home = usePathname() === "/";
+  return <header className={home ? "absolute inset-x-0 top-0 z-20" : "border-b border-line bg-cream"}>{children}</header>;
 }

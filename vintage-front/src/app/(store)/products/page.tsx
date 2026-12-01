@@ -41,7 +41,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
   const title =
     savedOnly ? t.favorites : query.categories?.length === 1 ? CATEGORY_NAMES[lang][query.categories[0]] : t.allProducts;
 
-  const cards = products.map((p) => ({ id: p.id, node: <ProductCard key={p.id} p={p} lang={lang} t={t} seller={sellerOf(p.seller)} /> }));
+  const cards = products.map((p, i) => ({
+    id: p.id,
+    node: <ProductCard key={p.id} p={p} lang={lang} t={t} seller={sellerOf(p.seller)} isNew={query.sort === "new" && i < 3} />,
+  }));
 
   return (
     <div className="container-vm pt-8">
