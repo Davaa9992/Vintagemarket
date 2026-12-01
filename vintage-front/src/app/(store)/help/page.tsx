@@ -12,7 +12,7 @@ export default async function HelpPage() {
     ["returns", t.returns, t.shippingReturnsText],
     ["payment", t.payment, mn ? "QPay-ээр шууд, эсвэл бараагаа хүлээн авахдаа бэлнээр төлнө. QPay төлбөрийг бараа хүргэгдэх хүртэл Vintage Mongolia хадгална." : "Pay instantly with QPay or in cash on delivery. QPay payments are held by Vintage Mongolia until delivery."],
     ["fees", t.feesAndPayouts, mn ? "Дэлгүүр нээх, бараа байршуулах үнэгүй. Бараа зарагдсан үед 10% шимтгэл суутгаж, үлдэгдлийг хүргэлт баталгаажсаны дараа шилжүүлнэ." : "Opening a shop and listing are free. A 10% commission is taken when an item sells; the rest is paid out after delivery."],
-    ["sell", t.howToSell, mn ? "Өдрийн гэрэлд олон өнцгөөс зураг авч, он үе, төлөв, хэмжээг сантиметрээр бичнэ үү." : "Photograph in daylight from several angles and give the era, condition and measurements in cm."],
+    ["sell", t.howToSell, mn ? "Өдрийн гэрэлд олон өнцгөөс зураг авч, төлөв, хэмжээг сантиметрээр бичнэ үү." : "Photograph in daylight from several angles and give the condition and measurements in cm."],
     ["contact", t.contact, mn ? "Асуулт байвал сайтын доод хэсгийн холбоосоор бидэнтэй холбогдоно уу." : "Questions? Reach us through the links at the bottom of the site."],
   ];
   return (

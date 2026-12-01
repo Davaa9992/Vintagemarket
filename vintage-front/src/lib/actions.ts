@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ApiError, apiFetch, hasBackend } from "./api";
 import { getToken, TOKEN_COOKIE } from "./session";
-import { CATEGORY_SLUGS, DECADES, type OrderInput } from "./types";
+import { CATEGORY_SLUGS, type OrderInput } from "./types";
 
 export interface FormState {
   error?: string;
@@ -129,9 +129,8 @@ async function uploadImage(token: string, file: File): Promise<string> {
 /** Формоос backend-ийн барааны бие үүсгэнэ (шинэ зургийг хуулна, хуучныг "keep"-ээр үлдээнэ) */
 async function listingBody(token: string, form: FormData): Promise<{ body?: Record<string, unknown>; error?: string }> {
   const category = String(form.get("category"));
-  const decade = String(form.get("era"));
-  if (!(CATEGORY_SLUGS as readonly string[]).includes(category) || !(DECADES as readonly string[]).includes(decade)) {
-    return { error: "Ангилал, он үеэ сонгоно уу" };
+  if (!(CATEGORY_SLUGS as readonly string[]).includes(category)) {
+    return { error: "Ангилал сонгоно уу" };
   }
   const categories = await apiFetch<{ _id: string; slug: string }[]>("/category");
   const category_id = categories.find((c) => c.slug === category)?._id;
@@ -161,8 +160,6 @@ async function listingBody(token: string, form: FormData): Promise<{ body?: Reco
     body: {
       name: String(form.get("name") ?? "").trim(),
       category_id,
-      decade,
-      era: decade === "old" ? "1960-аас өмнө" : `19${decade}-аад он`,
       grade: String(form.get("grade") ?? "B"),
       price: Math.round(num(form.get("price")?.toString().replace(/\D/g, "") ?? null) ?? 0),
       description: String(form.get("description") ?? "").trim(),

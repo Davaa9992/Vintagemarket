@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { CATEGORY_NAMES, type Dict, type Lang } from "@/lib/i18n";
-import { CATEGORY_SLUGS } from "@/lib/types";
+import { VISIBLE_CATEGORY_SLUGS } from "@/lib/types";
 import { LangSwitch } from "./lang-provider";
-import { CartLink, FavCount } from "./header-client";
+import { CartLink, FavCount, HomeNavLink } from "./header-client";
 import { SearchIcon, UserIcon } from "./icons";
 import { Wordmark } from "./wordmark";
 
@@ -37,10 +37,11 @@ export function SiteHeader({ lang, t }: { lang: Lang; t: Dict }) {
         </div>
       </div>
       <nav aria-label={t.categoriesNav} className="no-scrollbar container-vm flex gap-7 overflow-x-auto py-4 text-sm whitespace-nowrap">
-        <Link href="/products" className="font-bold">
+        <HomeNavLink label={t.homePage} />
+        <Link href="/products">
           {t.newIn}
         </Link>
-        {CATEGORY_SLUGS.map((c) => (
+        {VISIBLE_CATEGORY_SLUGS.map((c) => (
           <Link key={c} href={`/products?category=${c}`}>
             {CATEGORY_NAMES[lang][c]}
           </Link>

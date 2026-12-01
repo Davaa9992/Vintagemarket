@@ -17,7 +17,7 @@ export const DEFAULT_CATEGORIES: { name: string; name_en: string; slug: string }
     { name: 'Тавилга, гэр ахуй', name_en: 'Furniture & Home', slug: 'home' },
     { name: 'Цуглуулга', name_en: 'Collectibles', slug: 'collectibles' },
     { name: 'Эртний эдлэл', name_en: 'Antiques', slug: 'antiques' },
-    { name: 'Электроник', name_en: 'Electronics', slug: 'electronics' },
+    { name: 'Цахилгаан бараа', name_en: 'Electronics', slug: 'electronics' },
     { name: 'Ном, медиа', name_en: 'Books & Media', slug: 'media' },
     { name: 'Тоглоом, дурсгал', name_en: 'Toys & Memorabilia', slug: 'toys' }
 ]

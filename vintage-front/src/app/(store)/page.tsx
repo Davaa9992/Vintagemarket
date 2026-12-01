@@ -6,6 +6,7 @@ import { getCategories, getProducts, getSellers } from "@/lib/api";
 import { toneBackground } from "@/lib/format";
 import { CATEGORY_NAMES } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
+import { HOME_HIDDEN_CATEGORIES } from "@/lib/types";
 
 export default async function HomePage() {
   const { lang, t } = await getDict();
@@ -35,9 +36,6 @@ export default async function HomePage() {
               <strong className="text-ink">A–D</strong> {t.trustGrade}
             </span>
             <span>
-              <strong className="text-ink">см</strong> {t.trustSize}
-            </span>
-            <span>
               <strong className="text-ink">QPay</strong> · {t.trustPay}
             </span>
           </div>
@@ -55,7 +53,6 @@ export default async function HomePage() {
           {/* eslint-enable @next/next/no-img-element */}
           <span className="absolute bottom-5 left-5 flex flex-col gap-0.5 bg-cream px-3.5 py-2.5 text-[13px]">
             <strong>{CATEGORY_NAMES[lang].home}</strong>
-            <span className="text-muted">{t.heroCaption}</span>
           </span>
         </Link>
       </section>
@@ -69,7 +66,7 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] sm:gap-5">
-          {categories.map((c, i) => (
+          {categories.filter((c) => !HOME_HIDDEN_CATEGORIES.includes(c.slug)).map((c, i) => (
             <Link key={c.slug} href={`/products?category=${c.slug}`} className="group flex flex-col gap-2.5">
               <ProductArt src={c.image} tone={i + 1} ratio="aspect-square" />
               <span className="text-sm font-semibold group-hover:text-olive">{CATEGORY_NAMES[lang][c.slug]}</span>

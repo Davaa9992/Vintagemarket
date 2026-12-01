@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   description: "Монгол даяарх худалдагчдын винтаж, хуучны эд зүйлсийн зах.",
 };
 
-export const viewport: Viewport = { themeColor: "#f4efe6" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { lang } = await getDict();

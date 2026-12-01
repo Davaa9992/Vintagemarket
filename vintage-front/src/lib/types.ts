@@ -15,6 +15,12 @@ export const CATEGORY_SLUGS = [
 ] as const;
 export type CategorySlug = (typeof CATEGORY_SLUGS)[number];
 
+/** Нүүр хуудас болон толгойн цэснээс нуух ангиллууд (бараа нь /products дээр хэвээр) */
+export const HOME_HIDDEN_CATEGORIES: readonly CategorySlug[] = ["accessories", "collectibles", "antiques", "toys"];
+export const VISIBLE_CATEGORY_SLUGS: readonly CategorySlug[] = CATEGORY_SLUGS.filter(
+  (c) => !HOME_HIDDEN_CATEGORIES.includes(c),
+);
+
 /** Он үеийн шүүлтүүр */
 export const DECADES = ["old", "60", "70", "80", "90"] as const;
 export type Decade = (typeof DECADES)[number];

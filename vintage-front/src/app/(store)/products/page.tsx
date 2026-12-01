@@ -6,7 +6,7 @@ import { SavedOnly } from "@/components/saved-only";
 import { getProducts, getSellers } from "@/lib/api";
 import { CATEGORY_NAMES } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
-import { CATEGORY_SLUGS, DECADES, type CategorySlug, type Decade, type Grade, type ProductQuery } from "@/lib/types";
+import { CATEGORY_SLUGS, VISIBLE_CATEGORY_SLUGS, type CategorySlug, type Grade, type ProductQuery } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Бараа" };
 
@@ -27,9 +27,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
   const sp = await searchParams;
   const { lang, t } = await getDict();
   const query: ProductQuery = {
-    categories: list(sp.category).filter((c): c is CategorySlug => (CATEGORY_SLUGS as readonly string[]).includes(c)),
+    categories: list(sp.category).filter((c): c is CategorySlug => (VISIBLE_CATEGORY_SLUGS as readonly string[]).includes(c)),
     grades: list(sp.grade).filter((g): g is Grade => ["A", "B", "C", "D"].includes(g)),
-    decades: list(sp.era).filter((d): d is Decade => (DECADES as readonly string[]).includes(d)),
     minPrice: num(sp.min),
     maxPrice: num(sp.max),
     q: typeof sp.q === "string" ? sp.q : undefined,

@@ -37,10 +37,9 @@ export function ProductCard({
         {!sold && <FavButton id={p.id} label={t.save} className="absolute top-1 right-1" />}
       </div>
       <div className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-bold tracking-widest text-muted uppercase">
-          {p.era}
-          {showCategory && ` · ${CATEGORY_NAMES[lang][p.category]}`}
-        </span>
+        {showCategory && (
+          <span className="text-[11px] font-bold tracking-widest text-muted uppercase">{CATEGORY_NAMES[lang][p.category]}</span>
+        )}
         <Link href={`/products/${p.slug}`} className="font-serif text-[21px] leading-tight font-medium hover:text-olive">
           {p.name}
         </Link>

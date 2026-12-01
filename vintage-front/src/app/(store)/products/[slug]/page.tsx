@@ -55,7 +55,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         <section className="flex min-w-0 flex-[5_1_360px] flex-col gap-5.5">
           <div className="flex flex-col gap-2.5">
             <span className="eyebrow text-olive">
-              {p.era} · {CATEGORY_NAMES[lang][p.category]}
+              {CATEGORY_NAMES[lang][p.category]}
             </span>
             <h1 className="font-serif text-[clamp(36px,4vw,50px)] leading-[1.05] font-medium">{p.name}</h1>
             <div className="flex flex-wrap items-baseline gap-3.5">
@@ -75,7 +75,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               {(["A", "B", "C", "D"] as const).map((g) => (
                 <span
                   key={g}
-                  className={`flex flex-col gap-0.5 px-2 py-2.5 text-[13px] font-bold ${g === p.grade ? "bg-olive text-[#f7f3ea]" : "bg-cream text-faint"}`}
+                  className={`flex flex-col gap-0.5 px-2 py-2.5 text-[13px] font-bold ${g === p.grade ? "bg-olive text-[#ffffff]" : "bg-cream text-faint"}`}
                 >
                   <span>{g}</span>
                   <span className="text-xs font-medium">{G[g].short}</span>

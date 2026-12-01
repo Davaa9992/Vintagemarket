@@ -2,16 +2,16 @@
 
 /* Vintage Mongolia өнгө, үсгийн токенууд */
 @theme inline {
-  --color-cream: #f4efe6;
-  --color-paper: #ece5d8;
-  --color-field: #fbf8f2;
-  --color-line: #d6ccba;
-  --color-line-soft: #e2d9c9;
-  --color-edge: #bdb09b;
-  --color-ink: #2a2019;
-  --color-ink-2: #4a3e33;
-  --color-muted: #5e5145;
-  --color-faint: #6b5d50;
+  --color-cream: #ffffff;
+  --color-paper: #f6f5f3;
+  --color-field: #ffffff;
+  --color-line: #e7e5e2;
+  --color-line-soft: #f0eeeb;
+  --color-edge: #d4d1cc;
+  --color-ink: #1c1917;
+  --color-ink-2: #3a3531;
+  --color-muted: #57524c;
+  --color-faint: #6b655e;
   --color-olive: #556036;
   --color-olive-dark: #465029;
   --color-olive-soft: #e3e6d3;
@@ -19,10 +19,10 @@
   --color-brick: #a5432e;
   --color-brick-soft: #f2ddd5;
   --color-brick-ink: #7a2e1c;
-  --color-sand: #e8dcc6;
+  --color-sand: #f3efe8;
   --color-sand-ink: #4e3a22;
   --color-gold: #c9b98f;
-  --color-night: #3b2e24;
+  --color-night: #1c1917;
 
   --font-serif: var(--font-cormorant), Georgia, serif;
   --font-sans: var(--font-manrope), system-ui, sans-serif;
@@ -54,7 +54,7 @@ body {
 }
 
 @utility btn-primary {
-  @apply btn border-olive bg-olive text-[#f7f3ea] hover:border-olive-dark hover:bg-olive-dark hover:text-white;
+  @apply btn border-olive bg-olive text-[#ffffff] hover:border-olive-dark hover:bg-olive-dark hover:text-white;
 }
 
 @utility btn-outline {

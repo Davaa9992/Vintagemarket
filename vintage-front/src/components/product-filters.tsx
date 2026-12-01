@@ -1,8 +1,8 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { CATEGORY_NAMES, DECADE_NAMES, GRADE_NAMES } from "@/lib/i18n";
-import { CATEGORY_SLUGS, DECADES, type CategorySlug } from "@/lib/types";
+import { CATEGORY_NAMES, GRADE_NAMES } from "@/lib/i18n";
+import { VISIBLE_CATEGORY_SLUGS, type CategorySlug } from "@/lib/types";
 import { formatMNT } from "@/lib/format";
 import { CloseIcon, SearchIcon } from "./icons";
 import { useLang } from "./lang-provider";
@@ -37,7 +37,6 @@ export function ProductFilters({ counts }: { counts: Record<CategorySlug, number
   const [open, setOpen] = useState(false);
   const cats = get("category");
   const grades = get("grade");
-  const eras = get("era");
   const fs = "flex flex-col gap-1 border-t border-line py-4";
   const legend = "float-left w-full pb-2.5 text-sm font-bold";
   const ck = "flex min-h-9 cursor-pointer items-center gap-2.5 text-sm";
@@ -77,7 +76,7 @@ export function ProductFilters({ counts }: { counts: Record<CategorySlug, number
       <div className={open ? "block" : "hidden md:block"}>
         <fieldset className={fs}>
           <legend className={legend}>{t.categories}</legend>
-          {CATEGORY_SLUGS.map((c) => (
+          {VISIBLE_CATEGORY_SLUGS.map((c) => (
             <label key={c} className={ck}>
               <input type="checkbox" className={box} checked={cats.includes(c)} onChange={() => toggle("category", c)} />
               <span className="flex-1">{CATEGORY_NAMES[lang][c]}</span>
@@ -94,27 +93,6 @@ export function ProductFilters({ counts }: { counts: Record<CategorySlug, number
               <span>{GRADE_NAMES[lang][g].long}</span>
             </label>
           ))}
-        </fieldset>
-        <fieldset className={fs}>
-          <legend className={legend}>{t.era}</legend>
-          <div className="flex flex-wrap gap-2">
-            {DECADES.map((d) => {
-              const on = eras.includes(d);
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggle("era", d)}
-                  className={`min-h-9 cursor-pointer rounded-full border border-ink px-3.5 text-[13px] font-semibold ${
-                    on ? "bg-ink text-cream" : "hover:bg-paper"
-                  }`}
-                >
-                  {DECADE_NAMES[lang][d]}
-                </button>
-              );
-            })}
-          </div>
         </fieldset>
         <fieldset className={fs}>
           <legend className={legend}>{t.price}</legend>
@@ -145,14 +123,11 @@ export function ActiveChips() {
   const { sp, get, push, toggle } = useParams();
   const chips: { label: string; remove: () => void }[] = [
     ...get("category")
-      .filter((c): c is CategorySlug => (CATEGORY_SLUGS as readonly string[]).includes(c))
+      .filter((c): c is CategorySlug => (VISIBLE_CATEGORY_SLUGS as readonly string[]).includes(c))
       .map((c) => ({ label: CATEGORY_NAMES[lang][c], remove: () => toggle("category", c) })),
     ...get("grade")
       .filter((g): g is (typeof GRADES)[number] => (GRADES as readonly string[]).includes(g))
       .map((g) => ({ label: `${g} · ${GRADE_NAMES[lang][g].short}`, remove: () => toggle("grade", g) })),
-    ...get("era")
-      .filter((d): d is (typeof DECADES)[number] => (DECADES as readonly string[]).includes(d))
-      .map((d) => ({ label: DECADE_NAMES[lang][d], remove: () => toggle("era", d) })),
   ];
   const min = sp.get("min");
   const max = sp.get("max");

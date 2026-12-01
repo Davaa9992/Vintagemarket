@@ -151,9 +151,7 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
                             <Link href={`/products/${it.slug}`} className="font-serif text-[22px] leading-tight">
                               {it.name}
                             </Link>
-                            <span className="text-[13px] text-muted">
-                              {it.era} · {it.grade}
-                            </span>
+                            <span className="text-[13px] text-muted">{it.grade}</span>
                             <button
                               type="button"
                               onClick={() => removeFromCart(it.id)}
@@ -277,7 +275,7 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
 
           {step === 3 && done && (
             <div className="flex flex-col items-start gap-4.5">
-              <span className="flex size-16 items-center justify-center rounded-full bg-olive text-[#f7f3ea]">
+              <span className="flex size-16 items-center justify-center rounded-full bg-olive text-[#ffffff]">
                 <CheckIcon size={30} />
               </span>
               <h1 className="font-serif text-5xl leading-[1.05] font-medium">{t.orderConfirmed}</h1>

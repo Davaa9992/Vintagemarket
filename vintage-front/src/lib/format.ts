@@ -15,10 +15,10 @@ export function isIllustration(src: string): boolean {
 }
 
 const TONES: [string, string][] = [
-  ["#E6DCCB", "#D5C6AD"],
-  ["#E2D6C2", "#CDBDA2"],
-  ["#EAE2D4", "#D9CCB6"],
-  ["#DED3C0", "#C9B99D"],
+  ["#F7F6F4", "#ECEAE6"],
+  ["#F5F4F1", "#E9E7E2"],
+  ["#F8F7F5", "#EDEBE7"],
+  ["#F4F3F0", "#E7E5E0"],
 ];
 
 /** Студийн хана + шалны хоёр өнгөт дэвсгэр */

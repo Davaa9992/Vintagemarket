@@ -2,8 +2,8 @@
 import { useState, useTransition } from "react";
 import { createListingAction, updateListingAction } from "@/lib/actions";
 import { COMMISSION, formatMNT } from "@/lib/format";
-import { CATEGORY_NAMES, DECADE_NAMES, GRADE_NAMES } from "@/lib/i18n";
-import { CATEGORY_SLUGS, DECADES, type Grade, type Product } from "@/lib/types";
+import { CATEGORY_NAMES, GRADE_NAMES } from "@/lib/i18n";
+import { VISIBLE_CATEGORY_SLUGS, type Grade, type Product } from "@/lib/types";
 import { CloseIcon, PlusIcon } from "../icons";
 import { useLang } from "../lang-provider";
 
@@ -102,19 +102,12 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
         <label className="label">
           {t.category}
           <select className="field" name="category" defaultValue={initial?.category}>
-            {CATEGORY_SLUGS.map((c) => (
+            {(initial?.category && !VISIBLE_CATEGORY_SLUGS.includes(initial.category)
+              ? [...VISIBLE_CATEGORY_SLUGS, initial.category]
+              : VISIBLE_CATEGORY_SLUGS
+            ).map((c) => (
               <option key={c} value={c}>
                 {CATEGORY_NAMES[lang][c]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="label">
-          {t.era}
-          <select className="field" name="era" defaultValue={initial?.decade}>
-            {DECADES.map((d) => (
-              <option key={d} value={d}>
-                {DECADE_NAMES[lang][d]}
               </option>
             ))}
           </select>

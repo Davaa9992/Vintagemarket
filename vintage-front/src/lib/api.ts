@@ -18,7 +18,7 @@ import type {
   SellerOrderStatus,
   SellerSummary,
 } from "./types";
-import { CATEGORY_SLUGS, DECADES } from "./types";
+import { CATEGORY_SLUGS, DECADES, HOME_HIDDEN_CATEGORIES } from "./types";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 export const hasBackend = API_URL.length > 0;
@@ -154,11 +154,17 @@ function mapShop(s: BackendShop): Seller {
 
 // ---- Шүүлт ----
 
+/** Нуусан ангиллын бараа нийтийн хуудсанд гарахгүй (өгөгдлийн санд хэвээр) */
+export function isPublicCategory(p: Product): boolean {
+  return !HOME_HIDDEN_CATEGORIES.includes(p.category);
+}
+
 export function filterProducts(list: Product[], q: ProductQuery): Product[] {
   const needle = q.q?.trim().toLowerCase();
   let out = list.filter(
     (p) =>
       p.status !== "draft" &&
+      isPublicCategory(p) &&
       (!q.categories?.length || q.categories.includes(p.category)) &&
       (!q.grades?.length || q.grades.includes(p.grade)) &&
       (!q.decades?.length || q.decades.includes(p.decade)) &&
@@ -192,7 +198,7 @@ export async function getProducts(q: ProductQuery = {}): Promise<Product[]> {
   if (!hasBackend) return filterProducts(PRODUCTS, q);
   try {
     const items = await apiGet<BackendProduct[]>(`/product?${toSearch(q)}`);
-    return items.map(mapProduct);
+    return items.map(mapProduct).filter(isPublicCategory);
   } catch (e) {
     // Next.js-ийн dynamic/redirect дохиог залгихгүй
     unstable_rethrow(e);
@@ -202,9 +208,10 @@ export async function getProducts(q: ProductQuery = {}): Promise<Product[]> {
 }
 
 export async function getProduct(slug: string): Promise<Product | undefined> {
-  if (!hasBackend) return PRODUCTS.find((p) => p.slug === slug);
+  if (!hasBackend) return PRODUCTS.find((p) => p.slug === slug && isPublicCategory(p));
   try {
-    return mapProduct(await apiGet<BackendProduct>(`/product/${encodeURIComponent(slug)}`));
+    const p = mapProduct(await apiGet<BackendProduct>(`/product/${encodeURIComponent(slug)}`));
+    return isPublicCategory(p) ? p : undefined;
   } catch (e) {
     // Next.js-ийн dynamic/redirect дохиог залгихгүй
     unstable_rethrow(e);

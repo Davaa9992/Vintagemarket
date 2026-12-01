@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCart, useFavorites } from "@/lib/cart";
 import { BagIcon, HeartIcon } from "./icons";
 
 const Badge = ({ n }: { n: number }) =>
   n > 0 ? (
-    <span className="absolute top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-olive px-1 text-[10px] font-bold text-[#f7f3ea]">
+    <span className="absolute top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-olive px-1 text-[10px] font-bold text-[#ffffff]">
       {n}
     </span>
   ) : null;
@@ -30,6 +31,16 @@ export function FavCount({ label }: { label: string }) {
     >
       <HeartIcon />
       <Badge n={n} />
+    </Link>
+  );
+}
+
+/** Цэсний холбоос: одоогийн хуудсанд байвал тод харагдана */
+export function HomeNavLink({ label }: { label: string }) {
+  const active = usePathname() === "/";
+  return (
+    <Link href="/" aria-current={active ? "page" : undefined} className={active ? "font-bold" : undefined}>
+      {label}
     </Link>
   );
 }
