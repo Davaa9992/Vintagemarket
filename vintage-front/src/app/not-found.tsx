@@ -9,7 +9,7 @@ export default async function NotFound() {
       <Link href="/" aria-label="Vintage Mongolia">
         <Wordmark />
       </Link>
-      <h1 className="font-serif text-5xl font-medium">{t.notFound}</h1>
+      <h1 className="text-5xl font-bold tracking-tight">{t.notFound}</h1>
       <p className="text-muted">{t.notFoundText}</p>
       <Link href="/products" className="btn-primary">
         {t.shopNow}

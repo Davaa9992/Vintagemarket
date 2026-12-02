@@ -9,6 +9,8 @@ import { useLang } from "../lang-provider";
 import { StarRating } from "../star-rating";
 
 const MAX_PHOTOS = 8;
+const MAX_PHOTO_MB = 5;
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 /** Хэмжээний 3 үндсэн талбар. Бусад хэмжээ (жишээ нь "Ханцуйн урт") засахад хэвээр үлдэнэ */
 export const DIM_LABELS = { length: "Урт", width: "Өргөн", height: "Өндөр" } as const;
@@ -23,15 +25,18 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
   const dim = (label: string) => initial?.measurements.find((m) => m.label === label)?.cm;
   const extra = (initial?.measurements ?? []).filter((m) => !(Object.values(DIM_LABELS) as string[]).includes(m.label));
   const [published, setPublished] = useState<"" | "publish" | "draft">("");
+  const [photoNote, setPhotoNote] = useState<string>();
+  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   const n = Number(price.replace(/\D/g, "")) || 0;
 
   const onFiles = (files: FileList | null) => {
     if (!files) return;
-    const added = Array.from(files)
-      .filter((f) => f.type.startsWith("image/"))
-      .map((file) => ({ file, url: URL.createObjectURL(file) }));
+    const all = Array.from(files);
+    const ok = all.filter((f) => PHOTO_TYPES.includes(f.type) && f.size <= MAX_PHOTO_MB * 1024 * 1024);
+    setPhotoNote(ok.length < all.length ? t.photoSkipped : undefined);
+    const added = ok.map((file) => ({ file, url: URL.createObjectURL(file) }));
     setPhotos((p) => [...p, ...added].slice(0, MAX_PHOTOS));
   };
 
@@ -44,6 +49,10 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
         const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
         const intent = submitter?.value === "draft" ? "draft" : "publish";
         setError(undefined);
+        if (intent === "publish" && photos.length === 0) {
+          setError(t.photoRequired);
+          return;
+        }
         if (!live) {
           setPublished(intent);
           return;
@@ -67,32 +76,64 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
         });
       }}
     >
-      <fieldset className="flex flex-col gap-2.5">
-        <legend className="mb-2.5 text-[13px] font-semibold">{t.photosHint}</legend>
+      <fieldset
+        className={`flex flex-col gap-3 rounded-3xl border p-4 sm:p-5 ${dragging ? "border-accent bg-accent-soft" : "border-line bg-cream"}`}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          onFiles(e.dataTransfer.files);
+        }}
+      >
+        <legend className="sr-only">{t.photosHint}</legend>
+        <div className="flex flex-col gap-1">
+          <strong className="text-base">{t.photosHint}</strong>
+          <span className="text-sm text-ink-2">{t.photosIntro}</span>
+          <span className="text-xs text-muted">{t.photosRules}</span>
+        </div>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3">
           {photos.length < MAX_PHOTOS && (
-            <label className="relative flex aspect-[4/5] cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-faint bg-field p-2 text-center text-[13px] font-semibold hover:bg-paper">
+            <label className="relative flex aspect-[4/5] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-faint bg-field p-2 text-center text-[13px] font-semibold hover:border-accent hover:bg-paper">
               <PlusIcon size={26} />
               {t.addPhoto}
-              <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => onFiles(e.target.files)} />
+              <span className="text-[11px] font-normal text-muted">{dragging ? t.dropPhotos : `${photos.length}/${MAX_PHOTOS}`}</span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                className="sr-only"
+                onChange={(e) => {
+                  onFiles(e.target.files);
+                  e.target.value = "";
+                }}
+              />
             </label>
           )}
           {photos.map(({ url: src }, i) => (
-            <span key={src} className="relative aspect-[4/5] overflow-hidden bg-paper">
+            <span key={src} className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-paper">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" className="size-full object-cover" />
-              {i === 0 && <span className="absolute top-1.5 left-1.5 bg-ink px-1.5 py-0.5 text-[10px] font-bold text-cream">{t.cover}</span>}
+              {i === 0 && <span className="absolute top-1.5 left-1.5 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-on-ink">{t.cover}</span>}
               <button
                 type="button"
                 aria-label={`${t.removePhoto} ${i + 1}`}
                 onClick={() => setPhotos((p) => p.filter((_, k) => k !== i))}
-                className="absolute top-1 right-1 flex size-8 cursor-pointer items-center justify-center bg-cream text-ink"
+                className="absolute top-1.5 right-1.5 flex size-8 cursor-pointer items-center justify-center rounded-full bg-cream text-ink shadow-sm"
               >
                 <CloseIcon size={16} />
               </button>
             </span>
           ))}
         </div>
+        {photoNote && (
+          <p role="status" className="text-xs font-semibold text-brick">
+            {photoNote}
+          </p>
+        )}
       </fieldset>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4.5">
@@ -121,7 +162,7 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
           {(["A", "B", "C", "D"] as const).map((g) => (
             <label
               key={g}
-              className={`flex cursor-pointer items-start gap-3 border p-3.5 ${g === grade ? "border-olive bg-chip" : "border-edge bg-field"}`}
+              className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 ${g === grade ? "border-olive bg-chip" : "border-edge bg-field"}`}
             >
               <input type="radio" name="grade" value={g} checked={g === grade} onChange={() => setGrade(g)} className="mt-0.5 size-[18px] accent-olive" />
               <span className="flex flex-col gap-1">
@@ -163,7 +204,7 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
           {t.price}
           <input className="field" name="price" inputMode="numeric" required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="30000" />
         </label>
-        <div className="flex min-h-12 flex-[1_1_240px] flex-col gap-0.5 bg-paper px-4 py-3" aria-live="polite">
+        <div className="flex min-h-12 flex-[1_1_240px] flex-col gap-0.5 rounded-2xl bg-paper px-4 py-3" aria-live="polite">
           <span className="text-xs text-muted">
             {t.commission10}: {formatMNT(n * COMMISSION)}
           </span>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
+import { Wordmark } from "@/components/wordmark";
 import { OpenShopForm } from "@/components/seller/open-shop-form";
 import { SellerNav } from "@/components/seller/seller-nav";
 import { logoutAction } from "@/lib/actions";
@@ -19,16 +20,15 @@ export default async function SellerLayout({ children }: { children: React.React
   const needsShop = ctx.mode === "live" && !ctx.user.shop;
   return (
     <>
-      <header className="bg-ink text-on-ink">
+      <header className="border-b border-line bg-cream">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <Link href="/" aria-label="Vintage Mongolia" className="flex items-baseline gap-2.5 text-cream hover:text-cream">
-            <span className="font-serif text-[28px] font-medium">Vintage</span>
-            <span className="text-[9px] font-bold tracking-[0.42em] text-gold">MONGOLIA</span>
-            <span className="ml-1.5 text-xs text-gold">{t.sellerArea}</span>
+          <Link href="/" aria-label="Vintage Mongolia" className="flex items-center gap-3 text-ink hover:text-ink">
+            <Wordmark size="sm" align="start" />
+            <span className="rounded-full bg-chip px-2.5 py-1 text-xs font-semibold">{t.sellerArea}</span>
           </Link>
           <div className="flex items-center gap-4 text-sm">
             {shop && (
-              <Link href={`/shops/${shop.slug}`} className="text-on-ink underline hover:underline">
+              <Link href={`/shops/${shop.slug}`} className="font-semibold text-accent-dark underline">
                 {t.viewMyShop}
               </Link>
             )}
@@ -40,7 +40,7 @@ export default async function SellerLayout({ children }: { children: React.React
             )}
             {ctx.mode === "live" && (
               <form action={logoutAction}>
-                <button type="submit" className="min-h-9 cursor-pointer text-on-ink underline hover:underline">
+                <button type="submit" className="btn-outline min-h-9 px-4">
                   {t.logout}
                 </button>
               </form>
@@ -50,7 +50,7 @@ export default async function SellerLayout({ children }: { children: React.React
       </header>
       {needsShop ? (
         <main className="mx-auto max-w-[1360px] px-4 pt-10 pb-20 sm:px-6">
-          <h1 className="font-serif text-[clamp(32px,4vw,44px)] leading-none font-medium">{t.openShop}</h1>
+          <h1 className="text-[clamp(32px,4vw,44px)] leading-none font-bold tracking-tight">{t.openShop}</h1>
           <p className="mt-3 mb-8 max-w-[640px] text-[15px] text-ink-2">{t.openShopIntro}</p>
           <OpenShopForm />
         </main>

@@ -12,7 +12,7 @@ export default async function SellerOrders() {
   const orders = ctx.mode === "live" ? await getSellerOrders(ctx.token) : SELLER_ORDERS;
   return (
     <>
-      <h1 className="mb-7 font-serif text-[clamp(32px,4vw,44px)] leading-none font-medium">{t.orders}</h1>
+      <h1 className="mb-7 text-[clamp(32px,4vw,44px)] leading-none font-bold tracking-tight">{t.orders}</h1>
       <OrdersTable orders={orders} live={ctx.mode === "live"} />
     </>
   );

@@ -18,12 +18,12 @@ export default async function SellerProducts() {
   return (
     <>
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-serif text-[clamp(32px,4vw,44px)] leading-none font-medium">{t.myListings}</h1>
+        <h1 className="text-[clamp(32px,4vw,44px)] leading-none font-bold tracking-tight">{t.myListings}</h1>
         <Link href="/seller/products/new" className="btn-primary">
           {t.addListing}
         </Link>
       </div>
-      <div className="overflow-x-auto border border-line bg-field">
+      <div className="overflow-x-auto rounded-3xl border border-line bg-cream">
         <table className="w-full min-w-[720px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs font-bold tracking-wider text-muted uppercase">
@@ -61,7 +61,7 @@ export default async function SellerProducts() {
                 <td className="px-4 py-3">
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap ${
-                      p.status === "available" ? "bg-olive-soft text-olive-ink" : p.status === "draft" ? "bg-sand text-sand-ink" : "bg-paper text-muted"
+                      p.status === "available" ? "bg-fresh text-fresh-ink" : p.status === "draft" ? "bg-chip text-ink" : "bg-paper text-muted"
                     }`}
                   >
                     {p.status === "available" ? t.stActive : p.status === "draft" ? t.stDraft : t.sold}

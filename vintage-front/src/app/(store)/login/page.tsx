@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { AuthForm } from "@/components/auth-form";
+import { LoginFlow } from "@/components/login-flow";
 import { hasBackend } from "@/lib/api";
 import { getDict } from "@/lib/lang";
 import { getSession } from "@/lib/session";
@@ -16,13 +16,13 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   if (await getSession()) redirect(next);
   return (
     <div className="container-vm flex justify-center pt-14 pb-10">
-      <div className="flex w-full max-w-[420px] flex-col gap-6">
+      <div className="flex w-full max-w-[440px] flex-col gap-6 rounded-3xl border border-line bg-cream p-6 sm:p-8">
         <div className="flex flex-col gap-2">
-          <h1 className="font-serif text-5xl font-medium">{t.loginTitle}</h1>
+          <h1 className="text-5xl font-bold tracking-tight">{t.loginTitle}</h1>
           <p className="text-[15px] text-ink-2">{t.loginIntro}</p>
         </div>
-        {!hasBackend && <p className="bg-paper px-4 py-3 text-sm text-ink-2">{t.demoNote}</p>}
-        <AuthForm mode="login" next={next} />
+        {!hasBackend && <p className="rounded-lg bg-paper px-4 py-3 text-sm text-ink-2">{t.demoNote}</p>}
+        <LoginFlow next={next} />
       </div>
     </div>
   );

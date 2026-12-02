@@ -18,7 +18,7 @@ export default async function HomePage() {
         <Link
           href="/products?category=home"
           aria-label={CATEGORY_NAMES[lang].home}
-          className="relative mt-[215px] block h-[min(44vh,340px)] sm:mt-[170px] md:absolute md:inset-0 md:mt-0 md:h-auto"
+          className="relative mt-[200px] block h-[min(44vh,340px)] sm:mt-[170px] md:absolute md:inset-0 md:mt-0 md:h-auto"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/photos/hero.jpg" alt="" className="h-full w-full object-cover" />

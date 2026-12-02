@@ -399,6 +399,7 @@ export interface AdminUser {
   id: string;
   name: string;
   phone: string;
+  email?: string;
   role: string;
   blocked: boolean;
   createdAt: string;
@@ -456,9 +457,9 @@ export async function getAdminShops(token: string, search?: string): Promise<Adm
 export async function getAdminUsers(token: string, search?: string): Promise<AdminUser[]> {
   const s = new URLSearchParams({ limit: "100" });
   if (search) s.set("search", search);
-  const items = await apiFetch<{ _id: string; full_name: string; phone: string; role: string; blocked?: number; createdAt: string }[]>(
+  const items = await apiFetch<{ _id: string; full_name: string; phone: string; email?: string; role: string; blocked?: number; createdAt: string }[]>(
     `/admin/user?${s}`,
     { token },
   );
-  return items.map((u) => ({ id: u._id, name: u.full_name, phone: u.phone, role: u.role, blocked: u.blocked === 1, createdAt: u.createdAt }));
+  return items.map((u) => ({ id: u._id, name: u.full_name, phone: u.phone, email: u.email || undefined, role: u.role, blocked: u.blocked === 1, createdAt: u.createdAt }));
 }

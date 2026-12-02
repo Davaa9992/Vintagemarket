@@ -16,10 +16,10 @@ export default async function TrackPage({ searchParams }: { searchParams: Search
     <div className="container-vm flex justify-center pt-14 pb-10">
       <div className="flex w-full max-w-[640px] flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="font-serif text-5xl font-medium">{t.trackOrder}</h1>
+          <h1 className="text-5xl font-bold tracking-tight">{t.trackOrder}</h1>
           <p className="text-[15px] text-ink-2">{t.trackIntro}</p>
         </div>
-        {!hasBackend && <p className="bg-paper px-4 py-3 text-sm text-ink-2">{t.trackNeedsBackend}</p>}
+        {!hasBackend && <p className="rounded-lg bg-paper px-4 py-3 text-sm text-ink-2">{t.trackNeedsBackend}</p>}
         <form method="get" className="flex flex-wrap items-end gap-3">
           <label className="label flex-[1_1_200px]">
             {t.orderCodeLabel}

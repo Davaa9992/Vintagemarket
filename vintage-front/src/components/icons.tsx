@@ -59,6 +59,12 @@ export const LockIcon = ({ size, className }: P) => (
   </svg>
 );
 
+export const MenuIcon = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+);
+
 export const CloseIcon = ({ size = 12, className }: P) => (
   <svg width={size} height={size} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden className={className}>
     <path d="M2 2l8 8M10 2l-8 8" />

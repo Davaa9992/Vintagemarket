@@ -2,11 +2,15 @@ import Link from "next/link";
 import { CATEGORY_NAMES, type Dict, type Lang } from "@/lib/i18n";
 import { VISIBLE_CATEGORY_SLUGS } from "@/lib/types";
 import { LangSwitch } from "./lang-provider";
-import { CartLink, FavCount, HeaderShell, HomeNavLink } from "./header-client";
-import { SearchIcon, UserIcon } from "./icons";
+import { AccountLink, CartLink, FavCount, HeaderShell, HomeNavLink, MobileMenu, SearchButton } from "./header-client";
 import { Wordmark } from "./wordmark";
 
 export function SiteHeader({ lang, t }: { lang: Lang; t: Dict }) {
+  const menuLinks = [
+    { href: "/", label: t.homePage },
+    { href: "/products", label: t.newIn },
+    ...VISIBLE_CATEGORY_SLUGS.map((c) => ({ href: `/products?category=${c}`, label: CATEGORY_NAMES[lang][c] })),
+  ];
   return (
     <HeaderShell>
       <div className="border-b border-line bg-panel text-xs tracking-wide text-ink-2">
@@ -18,21 +22,22 @@ export function SiteHeader({ lang, t }: { lang: Lang; t: Dict }) {
         </div>
       </div>
       <div className="container-vm grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 pt-4">
-        <div className="hidden items-center gap-3 sm:flex">
-          <LangSwitch />
-          <span className="text-[13px] text-faint">₮ MNT</span>
+        <div className="flex items-center gap-3">
+          <MobileMenu links={menuLinks} />
+          <div className="hidden items-center gap-3 sm:flex">
+            <LangSwitch />
+            <span className="text-[13px] text-faint">₮ MNT</span>
+          </div>
         </div>
         <Link href="/" aria-label="Vintage Mongolia" className="col-start-2 text-ink hover:text-ink">
           <Wordmark />
         </Link>
         <div className="col-start-3 flex justify-end">
-          <Link href="/products" aria-label={t.search} className="inline-flex size-11 items-center justify-center text-ink">
-            <SearchIcon />
-          </Link>
-          <FavCount label={t.favorites} />
-          <Link href="/account" aria-label={t.account} className="inline-flex size-11 items-center justify-center text-ink">
-            <UserIcon />
-          </Link>
+          <SearchButton />
+          <span className="hidden min-[380px]:contents">
+            <FavCount label={t.favorites} />
+          </span>
+          <AccountLink label={t.account} />
           <CartLink label={t.cart} />
         </div>
       </div>
@@ -47,10 +52,6 @@ export function SiteHeader({ lang, t }: { lang: Lang; t: Dict }) {
           </Link>
         ))}
       </nav>
-      <div className="container-vm flex items-center gap-3 pb-3 sm:hidden">
-        <LangSwitch />
-        <span className="text-[13px] text-faint">₮ MNT</span>
-      </div>
     </HeaderShell>
   );
 }

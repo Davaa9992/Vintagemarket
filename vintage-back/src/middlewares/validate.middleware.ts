@@ -40,13 +40,16 @@ const signupMiddleware = (req: Request, res: Response, next: NextFunction): void
         return
     }
     data.phone = digits(data.phone)
-    if (!isBlank(data.email)) {
-        data.email = String(data.email).toLowerCase().trim()
-        if (!EMAIL_RE.test(data.email)) {
-            res.badRequest(new Error('Имэйл буруу байна'))
-            return
-        }
-    } else delete data.email
+    // Шинэ бүртгэлд имэйл заавал (хуучин хэрэглэгчид имэйлгүй байж болно)
+    if (isBlank(data.email)) {
+        res.badRequest(new Error('И-мэйл хаягаа оруулна уу'))
+        return
+    }
+    data.email = String(data.email).toLowerCase().trim()
+    if (!EMAIL_RE.test(data.email)) {
+        res.badRequest(new Error('И-мэйл хаяг буруу байна'))
+        return
+    }
     if (isBlank(data.full_name)) {
         res.badRequest(new Error('Овог нэрээ оруулна уу!'))
         return
@@ -118,6 +121,12 @@ const productMiddleware = (req: Request, res: Response, next: NextFunction): voi
             res.badRequest(new Error('Хэмжээ нь { label, cm } жагсаалт байна (12 хүртэл)'))
             return
         }
+    }
+    // Нийтлэх бараанд дор хаяж нэг бодит зураг (ноорог зураггүй байж болно)
+    const publishing = (isCreate && data.published !== 0) || data.published === 1
+    if (publishing && (isCreate || data.images !== undefined) && !(Array.isArray(data.images) && data.images.length > 0)) {
+        res.badRequest(new Error('Нийтлэхийн тулд дор хаяж нэг бодит зураг оруулна уу'))
+        return
     }
     if (data.status !== undefined && !PRODUCT_STATUSES.includes(data.status)) {
         res.badRequest(new Error(`Төлөв буруу (${PRODUCT_STATUSES.join(', ')})`))
@@ -204,12 +213,26 @@ const shopOrderStatusMiddleware = (req: Request, res: Response, next: NextFuncti
 const shopMiddleware = (req: Request, res: Response, next: NextFunction): void => {
     const data = req.body || {}
     const isCreate = req.method === 'POST'
-    if ((isCreate || data.name !== undefined) && (isBlank(data.name) || String(data.name).length > 60)) {
+    // Нээх үед нэр заавал биш: хоосон бол хэрэглэгчийн нэрээр автоматаар үүснэ (createShop)
+    if (!isCreate && data.name !== undefined && isBlank(data.name)) {
         res.badRequest(new Error('Дэлгүүрийн нэр оруулна уу (60 тэмдэгт хүртэл)'))
+        return
+    }
+    if (!isBlank(data.name) && String(data.name).length > 60) {
+        res.badRequest(new Error('Дэлгүүрийн нэр 60 тэмдэгтээс урт байна'))
         return
     }
     if ((isCreate || data.city !== undefined) && isBlank(data.city)) {
         res.badRequest(new Error('Хот, аймгаа оруулна уу'))
+        return
+    }
+    // Барааны төрөл: нээх үед заавал (жагсаалтаас сонгосон ангиллын нэр), хуучин дэлгүүрийн чөлөөт бичвэр хэвээр
+    if (isCreate && isBlank(data.focus)) {
+        res.badRequest(new Error('Барааны төрлөө сонгоно уу'))
+        return
+    }
+    if (data.focus !== undefined && String(data.focus).length > 200) {
+        res.badRequest(new Error('Барааны төрөл 200 тэмдэгтээс урт байна'))
         return
     }
     if (data.bio !== undefined && String(data.bio).length > 1000) {

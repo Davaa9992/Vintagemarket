@@ -19,7 +19,7 @@ export function ShopTabs({
   const panels: Record<Tab, React.ReactNode> = { items, reviews, about };
   return (
     <>
-      <div role="tablist" className="no-scrollbar mt-12 flex gap-8 overflow-x-auto border-b border-line">
+      <div role="tablist" className="no-scrollbar mt-12 flex gap-2 overflow-x-auto">
         {(Object.keys(labels) as Tab[]).map((k) => (
           <button
             key={k}
@@ -28,8 +28,8 @@ export function ShopTabs({
             aria-selected={tab === k}
             aria-controls={`panel-${k}`}
             onClick={() => setTab(k)}
-            className={`-mb-px min-h-12 cursor-pointer border-b-2 py-3.5 text-[15px] font-semibold whitespace-nowrap ${
-              tab === k ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
+            className={`min-h-10 cursor-pointer rounded-full border px-4 text-sm font-semibold whitespace-nowrap ${
+              tab === k ? "border-accent bg-accent text-on-ink" : "border-line bg-cream text-ink hover:border-ink"
             }`}
           >
             {labels[k]}

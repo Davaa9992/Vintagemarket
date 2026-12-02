@@ -11,6 +11,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
   // Алдаа гарахад React формыг цэвэрлэдэг тул утга хадгална
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const other = mode === "login" ? "/register" : "/login";
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4.5">
@@ -25,6 +26,22 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
         {t.phone}
         <input className="field" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="9911 2233" required value={phone} onChange={(e) => setPhone(e.target.value)} />
       </label>
+      {mode === "register" && (
+        <label className="label">
+          {t.email}
+          <input
+            className="field"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder={t.emailPlaceholder}
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
+      )}
       <label className="label">
         {t.password}
         <input
@@ -38,7 +55,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
         {mode === "register" && <span className="text-xs font-normal text-muted">{t.passwordHint}</span>}
       </label>
       {state.error && (
-        <p role="alert" className="bg-brick-soft px-4 py-3 text-sm font-semibold text-brick-ink">
+        <p role="alert" className="rounded-lg bg-brick-soft px-4 py-3 text-sm font-semibold text-brick-ink">
           {state.error}
         </p>
       )}

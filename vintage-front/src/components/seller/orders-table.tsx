@@ -12,10 +12,10 @@ export function OrdersTable({ orders, live = false }: { orders: SellerOrder[]; l
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   const pill: Record<SellerOrderStatus, [string, string]> = {
-    pending: [t.stPending, "bg-brick-soft text-brick-ink"],
-    paid: [t.stPaid, "bg-brick-soft text-brick-ink"],
-    shipped: [t.stShipped, "bg-sand text-sand-ink"],
-    delivered: [t.stDelivered, "bg-olive-soft text-olive-ink"],
+    pending: [t.stPending, "bg-chip text-ink"],
+    paid: [t.stPaid, "bg-chip text-ink"],
+    shipped: [t.stShipped, "bg-accent-soft text-accent-dark"],
+    delivered: [t.stDelivered, "bg-fresh text-fresh-ink"],
     cancelled: [t.stCancelled, "bg-paper text-muted"],
   };
   const ship = (o: SellerOrder) => {
@@ -38,7 +38,7 @@ export function OrdersTable({ orders, live = false }: { orders: SellerOrder[]; l
           {error}
         </p>
       )}
-      <div className="overflow-x-auto border border-line bg-field">
+      <div className="overflow-x-auto rounded-3xl border border-line bg-cream">
         <table className="w-full min-w-[720px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs font-bold tracking-wider text-muted uppercase">

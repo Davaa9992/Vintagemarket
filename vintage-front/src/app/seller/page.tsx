@@ -39,7 +39,7 @@ export default async function SellerOverview() {
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="text-[13px] text-muted">{month}</span>
-          <h1 className="mt-1 font-serif text-[clamp(32px,4vw,44px)] leading-none font-medium">
+          <h1 className="mt-1 text-[clamp(32px,4vw,44px)] leading-none font-bold tracking-tight">
             {t.hello}, {name}
           </h1>
         </div>
@@ -49,14 +49,14 @@ export default async function SellerOverview() {
       </div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
         {stats.map((x) => (
-          <div key={x.k} className="flex flex-col gap-1.5 border border-line bg-field p-5">
+          <div key={x.k} className="flex flex-col gap-1.5 rounded-3xl border border-line bg-cream p-5">
             <span className="text-[13px] text-muted">{x.k}</span>
-            <strong className={`font-serif text-4xl font-semibold ${x.alert ? "text-brick" : ""}`}>{x.v}</strong>
+            <strong className={`text-4xl font-semibold ${x.alert ? "text-brick" : ""}`}>{x.v}</strong>
             <span className="text-xs text-muted">{x.note}</span>
           </div>
         ))}
       </div>
-      <h2 className="mt-12 mb-4 font-serif text-3xl font-medium">{t.recentOrders}</h2>
+      <h2 className="mt-12 mb-4 text-3xl font-bold tracking-tight">{t.recentOrders}</h2>
       <OrdersTable orders={orders} live={ctx.mode === "live"} />
     </>
   );

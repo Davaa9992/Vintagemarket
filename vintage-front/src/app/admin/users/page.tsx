@@ -21,12 +21,13 @@ export default async function AdminUsers({ searchParams }: { searchParams: Searc
   return (
     <>
       <SearchForm q={q} placeholder={t.searchUsers} label={t.search} />
-      <div className="overflow-x-auto border border-line bg-field">
-        <table className="w-full min-w-[640px] border-collapse text-sm">
+      <div className="overflow-x-auto rounded-3xl border border-line bg-cream">
+        <table className="w-full min-w-[820px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs font-bold tracking-wider text-muted uppercase">
               <th scope="col" className="px-4 py-3">{t.name}</th>
               <th scope="col" className="px-4 py-3">{t.phone}</th>
+              <th scope="col" className="px-4 py-3">{t.email}</th>
               <th scope="col" className="px-4 py-3">{t.role}</th>
               <th scope="col" className="px-4 py-3">{t.joined}</th>
               <th scope="col" className="px-4 py-3 text-right">{t.status}</th>
@@ -37,6 +38,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Searc
               <tr key={u.id} className="border-b border-line-soft last:border-b-0">
                 <td className="px-4 py-3.5 font-semibold">{u.name}</td>
                 <td className="px-4 py-3.5">{u.phone}</td>
+                <td className="px-4 py-3.5 break-all">{u.email ?? <span className="text-muted">—</span>}</td>
                 <td className="px-4 py-3.5">{roles[u.role] ?? u.role}</td>
                 <td className="px-4 py-3.5 whitespace-nowrap">{new Date(u.createdAt).toLocaleDateString(lang === "mn" ? "mn-MN" : "en-GB")}</td>
                 <td className="px-4 py-3.5 text-right">

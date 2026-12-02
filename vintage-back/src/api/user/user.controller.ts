@@ -17,13 +17,13 @@ export const signUp = async (req: Request, res: Response): Promise<void> => {
             res.badRequest(new Error('Энэ утасны дугаар бүртгэлтэй байна'))
             return
         }
-        if (email && (await UserService.existsByEmail(email))) {
-            res.badRequest(new Error('Энэ имэйл бүртгэлтэй байна'))
+        if (await UserService.existsByEmail(email)) {
+            res.badRequest(new Error('Энэ и-мэйл хаяг бүртгэлтэй байна'))
             return
         }
         const user = await UserService.createUser({
             phone,
-            email: email || undefined,
+            email,
             pass_hash: String(password),
             full_name: String(full_name).trim()
         })
@@ -32,7 +32,7 @@ export const signUp = async (req: Request, res: Response): Promise<void> => {
         res.respondWithData({ status: 'success', token, user: await UserService.getMe(user._id) })
     } catch (error) {
         if ((error as { code?: number }).code === 11000) {
-            res.badRequest(new Error('Энэ утас эсвэл имэйл бүртгэлтэй байна'))
+            res.badRequest(new Error('Энэ утас эсвэл и-мэйл хаяг бүртгэлтэй байна'))
             return
         }
         logger.error(error)

@@ -20,7 +20,10 @@ export const createShop = async (req: Request, res: Response): Promise<void> => 
             res.badRequest(new Error('Танд дэлгүүр аль хэдийн байна'))
             return
         }
-        res.respondWithData(await ShopService.createShop(req.user._id, FormatHelpers.pick(req.body, SHOP_FIELDS)))
+        const data = FormatHelpers.pick(req.body, SHOP_FIELDS)
+        // Нэр оруулаагүй бол худалдагчийн нэрийг ашиглана (slug давхцвал -2, -3 гэх мэт нэмэгдэнэ)
+        if (!String(data.name ?? '').trim()) data.name = ShopService.defaultShopName(req.user.full_name)
+        res.respondWithData(await ShopService.createShop(req.user._id, data))
     } catch (error) {
         fail(res, error)
     }

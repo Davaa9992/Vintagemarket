@@ -9,6 +9,7 @@ import { GRADE_NAMES } from "@/lib/i18n";
 import type { DeliveryMethod, PaymentMethod, Seller } from "@/lib/types";
 import { Avatar } from "./avatar";
 import { CheckIcon, QrIcon } from "./icons";
+import { LoginFlow } from "./login-flow";
 import { useLang } from "./lang-provider";
 import { ProductArt } from "./product-art";
 import { StarRating } from "./star-rating";
@@ -24,13 +25,28 @@ interface Group {
 const PHONE_RE = /^[0-9]{8}$/;
 const BANKS = ["Хаан банк", "Голомт", "ХасБанк", "ТДБ", "Төрийн банк"];
 
-export function Checkout({ sellers }: { sellers: Seller[] }) {
+export function Checkout({
+  sellers,
+  customer,
+  loginRequired,
+  resumeDelivery,
+}: {
+  sellers: Seller[];
+  /** Нэвтэрсэн хэрэглэгч: нэр, утсыг автоматаар бөглөнө */
+  customer: { name: string; phone: string } | null;
+  /** Backend холбогдсон үед захиалга өгөхөд нэвтрэх шаардлагатай */
+  loginRequired: boolean;
+  /** Нэвтэрсний дараа шууд хүргэлтийн алхмаас эхэлнэ */
+  resumeDelivery: boolean;
+}) {
   const { lang, t } = useLang();
   const cart = useCart();
-  const [step, setStep] = useState<Step>(0);
+  const [step, setStep] = useState<Step>(resumeDelivery ? 1 : 0);
   const [delivery, setDelivery] = useState<DeliveryMethod>("ship");
   const [payment, setPayment] = useState<PaymentMethod>("qpay");
-  const [form, setForm] = useState({ name: "", phone: "", city: "Улаанбаатар", district: "", address: "", note: "" });
+  const [form, setForm] = useState({ name: customer?.name ?? "", phone: customer?.phone ?? "", city: "Улаанбаатар", district: "", address: "", note: "" });
+  // Нэвтрээгүй бол хүргэлтийн алхмын оронд нэвтрэх карт харуулна
+  const needLogin = loginRequired && !customer;
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -96,7 +112,7 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
 
   const next = () => {
     if (step === 0 && cart.length) setStep(1);
-    else if (step === 1 && validate()) setStep(2);
+    else if (step === 1 && !needLogin && validate()) setStep(2);
     else if (step === 2) void submit();
   };
 
@@ -126,11 +142,11 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
         <section className="min-w-0 flex-[999_1_560px]">
           {step === 0 && (
             <>
-              <h1 className="mb-2 font-serif text-5xl font-medium">{t.yourCart}</h1>
+              <h1 className="mb-2 text-5xl font-bold tracking-tight">{t.yourCart}</h1>
               <p className="mb-7 text-sm text-muted">{t.cartNote}</p>
               {cart.length === 0 ? (
-                <div className="flex flex-col items-center gap-3.5 bg-paper px-6 py-12 text-center">
-                  <span className="font-serif text-[28px]">{t.cartEmpty}</span>
+                <div className="flex flex-col items-center gap-3.5 rounded-3xl bg-paper px-6 py-12 text-center">
+                  <span className="text-[28px]">{t.cartEmpty}</span>
                   <Link href="/products" className="btn-outline">
                     {t.shopNow}
                   </Link>
@@ -138,7 +154,7 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
               ) : (
                 <div className="flex flex-col gap-7">
                   {groups.map((g) => (
-                    <div key={g.slug} className="border border-line">
+                    <div key={g.slug} className="overflow-hidden rounded-3xl border border-line">
                       <div className="flex items-center justify-between gap-3 bg-paper px-4.5 py-3.5">
                         <Link href={`/shops/${g.slug}`} className="flex items-center gap-2.5 text-sm font-bold">
                           <Avatar initials={g.seller?.initials ?? "?"} size={32} />
@@ -150,7 +166,7 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
                         <div key={it.id} className="flex items-center gap-4.5 border-t border-line-soft p-4.5">
                           <ProductArt src={it.image} tone={it.tone} ratio="aspect-[4/5]" className="w-[88px] flex-none" sizes="88px" />
                           <div className="flex min-w-0 flex-1 flex-col gap-1">
-                            <Link href={`/products/${it.slug}`} className="font-serif text-[22px] leading-tight">
+                            <Link href={`/products/${it.slug}`} className="text-[22px] leading-tight">
                               {it.name}
                             </Link>
                             <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-muted">
@@ -165,7 +181,7 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
                               {t.remove}
                             </button>
                           </div>
-                          <strong className="font-serif text-lg font-semibold whitespace-nowrap">{formatMNT(it.price)}</strong>
+                          <strong className="text-lg font-semibold whitespace-nowrap">{formatMNT(it.price)}</strong>
                         </div>
                       ))}
                     </div>
@@ -175,9 +191,28 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
             </>
           )}
 
-          {step === 1 && (
+          {step === 1 && needLogin && (
+            <div className="mx-auto flex w-full max-w-[460px] flex-col gap-6 rounded-3xl border border-line bg-cream p-6 sm:p-8">
+              <p role="status" className="rounded-lg bg-accent-soft px-4 py-3 text-sm font-semibold text-accent-dark">
+                {t.loginRequired}
+              </p>
+              <div className="flex flex-col gap-2">
+                <h1 className="text-3xl font-bold tracking-tight">{t.login}</h1>
+                <p className="text-sm text-muted">{t.loginRequiredIntro}</p>
+              </div>
+              <LoginFlow next="/cart?step=delivery" />
+            </div>
+          )}
+
+          {step === 1 && !needLogin && (
             <>
-              <h1 className="mb-7 font-serif text-5xl font-medium">{t.deliveryInfo}</h1>
+              <h1 className="mb-3 text-5xl font-bold tracking-tight">{t.deliveryInfo}</h1>
+              {customer && (
+                <p className="mb-6 text-sm text-muted">
+                  {t.loggedInAs}: <strong className="text-ink">{customer.name}</strong> · {customer.phone}
+                </p>
+              )}
+              {!customer && <div className="mb-4" />}
               <form className="grid grid-cols-1 gap-4.5 sm:grid-cols-2" onSubmit={(e) => (e.preventDefault(), next())} noValidate>
                 <Field label={t.name} error={errors.name}>
                   <input className="field" autoComplete="name" value={form.name} onChange={set("name")} aria-invalid={!!errors.name} />
@@ -235,7 +270,7 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
 
           {step === 2 && (
             <>
-              <h1 className="mb-7 font-serif text-5xl font-medium">{t.stepPayment}</h1>
+              <h1 className="mb-7 text-5xl font-bold tracking-tight">{t.stepPayment}</h1>
               <fieldset className="flex flex-col gap-2.5">
                 <legend className="sr-only">{t.stepPayment}</legend>
                 <Option checked={payment === "qpay"} onChange={() => setPayment("qpay")} name="pm" title="QPay">
@@ -246,11 +281,11 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
                 </Option>
               </fieldset>
               {payment === "qpay" && (
-                <div className="mt-6 flex flex-wrap items-center gap-7 bg-paper p-7">
+                <div className="mt-6 flex flex-wrap items-center gap-7 rounded-3xl bg-paper p-7">
                   <div
                     role="img"
                     aria-label={t.qrHere}
-                    className="flex size-[200px] flex-col items-center justify-center gap-1.5 border border-dashed border-faint bg-field p-4 text-center text-[13px] text-muted"
+                    className="flex size-[200px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-faint bg-field p-4 text-center text-[13px] text-muted"
                   >
                     <QrIcon size={40} className="text-ink" />
                     {t.qrHere}
@@ -262,7 +297,7 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
                     <span className="text-sm leading-relaxed text-ink-2">{t.pickBank}</span>
                     <div className="flex flex-wrap gap-2">
                       {BANKS.map((b) => (
-                        <span key={b} className="bg-cream px-3 py-2 text-[13px] font-semibold">
+                        <span key={b} className="rounded-full bg-cream px-3 py-2 text-[13px] font-semibold">
                           {b}
                         </span>
                       ))}
@@ -271,7 +306,7 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
                 </div>
               )}
               {failed && (
-                <p role="alert" className="mt-5 bg-brick-soft px-4 py-3 text-sm font-semibold text-brick-ink">
+                <p role="alert" className="mt-5 rounded-lg bg-brick-soft px-4 py-3 text-sm font-semibold text-brick-ink">
                   {failReason ? `${t.orderFailed} (${failReason})` : t.orderFailed}
                 </p>
               )}
@@ -283,12 +318,12 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
               <span className="flex size-16 items-center justify-center rounded-full bg-olive text-on-ink">
                 <CheckIcon size={30} />
               </span>
-              <h1 className="font-serif text-5xl leading-[1.05] font-medium">{t.orderConfirmed}</h1>
+              <h1 className="text-5xl leading-[1.05] font-bold tracking-tight">{t.orderConfirmed}</h1>
               <p className="text-base leading-relaxed text-ink-2">
                 {t.orderNumber} <strong>{done.code}</strong>. {t.orderSms}
               </p>
-              {done.demo && <p className="bg-sand px-4 py-3 text-sm text-sand-ink">{t.demoNote}</p>}
-              <div className="flex w-full flex-col border border-line">
+              {done.demo && <p className="rounded-lg bg-sand px-4 py-3 text-sm text-sand-ink">{t.demoNote}</p>}
+              <div className="flex w-full flex-col overflow-hidden rounded-3xl border border-line">
                 {done.groups.map((g) => (
                   <div key={g.slug} className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-4.5 py-4 last:border-b-0">
                     <span className="font-bold">{g.seller?.name ?? g.slug}</span>
@@ -314,8 +349,8 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
         </section>
 
         {step < 3 && (
-          <aside aria-label={t.summary} className="flex w-full max-w-[420px] flex-[1_1_320px] flex-col gap-3.5 bg-paper p-7">
-            <h2 className="mb-1.5 font-serif text-[28px] font-medium">{t.summary}</h2>
+          <aside aria-label={t.summary} className="flex w-full max-w-[420px] flex-[1_1_320px] flex-col gap-3.5 rounded-3xl bg-paper p-7">
+            <h2 className="mb-1.5 text-[28px] font-bold tracking-tight">{t.summary}</h2>
             <Row k={`${t.items} (${cart.length})`} v={formatMNT(subtotal)} />
             <Row
               k={`${t.delivery} (${delivery === "ship" ? `${groups.length} ${t.perShop}` : t.pickup})`}
@@ -325,7 +360,7 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
               <span>{t.total}</span>
               <span>{formatMNT(total)}</span>
             </div>
-            <button type="button" className="btn-primary mt-2 min-h-[52px] w-full" onClick={next} disabled={!cart.length || sending}>
+            <button type="button" className="btn-primary mt-2 min-h-[52px] w-full" onClick={next} disabled={!cart.length || sending || (step === 1 && needLogin)}>
               {sending ? t.sending : nextLabel}
             </button>
             {step > 0 && (
@@ -379,7 +414,7 @@ function Option({
 }) {
   return (
     <label
-      className={`flex cursor-pointer items-start gap-3.5 rounded-[10px] border bg-field p-4.5 ${checked ? "border-olive ring-1 ring-olive" : "border-edge"}`}
+      className={`flex cursor-pointer items-start gap-3.5 rounded-2xl border bg-field p-4.5 ${checked ? "border-olive ring-1 ring-olive" : "border-edge"}`}
     >
       <input type="radio" name={name} checked={checked} onChange={onChange} className="mt-0.5 size-[18px] accent-olive" />
       <span className="flex flex-col gap-1">

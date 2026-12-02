@@ -57,7 +57,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
       </nav>
       <div className="mt-4 mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-wrap items-baseline gap-4">
-          <h1 className="font-serif text-[clamp(40px,5vw,56px)] leading-none font-medium">{title}</h1>
+          <h1 className="text-[clamp(40px,5vw,56px)] leading-none font-bold tracking-tight">{title}</h1>
           {!savedOnly && (
             <span className="text-sm text-muted">
               {products.length} {t.itemsCount}
@@ -89,8 +89,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
 
 function EmptyState({ title, hint, cta }: { title: string; hint: string; cta: string }) {
   return (
-    <div className="flex flex-col items-center gap-3.5 bg-paper px-8 py-16 text-center">
-      <h2 className="font-serif text-[32px] font-medium">{title}</h2>
+    <div className="flex flex-col items-center gap-3.5 rounded-3xl bg-paper px-8 py-16 text-center">
+      <h2 className="text-[32px] font-bold tracking-tight">{title}</h2>
       {hint && <p className="text-[15px] text-muted">{hint}</p>}
       <Link href="/products" className="btn-outline">
         {cta}

@@ -33,9 +33,9 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
     <>
       <div className="mb-10 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-4">
         {stats.map((x) => (
-          <div key={x.k} className="flex flex-col gap-1.5 border border-line bg-field p-5">
+          <div key={x.k} className="flex flex-col gap-1.5 rounded-3xl border border-line bg-cream p-5">
             <span className="text-[13px] text-muted">{x.k}</span>
-            <strong className="font-serif text-3xl font-semibold">{x.v}</strong>
+            <strong className="text-3xl font-semibold">{x.v}</strong>
           </div>
         ))}
       </div>
@@ -49,7 +49,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
           ))}
         </select>
       </SearchForm>
-      <div className="overflow-x-auto border border-line bg-field">
+      <div className="overflow-x-auto rounded-3xl border border-line bg-cream">
         <table className="w-full min-w-[900px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs font-bold tracking-wider text-muted uppercase">

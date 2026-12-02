@@ -12,7 +12,7 @@ export function AdminNav() {
     { href: "/admin/users", label: t.usersAdmin },
   ];
   return (
-    <nav aria-label={t.adminArea} className="no-scrollbar mb-8 flex gap-1 overflow-x-auto border-b border-line">
+    <nav aria-label={t.adminArea} className="no-scrollbar mb-8 flex gap-2 overflow-x-auto">
       {items.map((i) => {
         const on = path === i.href;
         return (
@@ -20,7 +20,7 @@ export function AdminNav() {
             key={i.href}
             href={i.href}
             aria-current={on ? "page" : undefined}
-            className={`-mb-px flex min-h-11 items-center border-b-2 px-3.5 text-sm font-semibold whitespace-nowrap ${on ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"}`}
+            className={`flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap ${on ? "border-accent bg-accent text-on-ink" : "border-line bg-cream text-ink hover:border-ink"}`}
           >
             {i.label}
           </Link>

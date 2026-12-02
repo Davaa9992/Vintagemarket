@@ -58,14 +58,14 @@ export default async function ProductPage({ params }: { params: Params }) {
             <span className="eyebrow">
               {CATEGORY_NAMES[lang][p.category]}
             </span>
-            <h1 className="font-serif text-[clamp(36px,4vw,50px)] leading-[1.05] font-medium">{p.name}</h1>
+            <h1 className="text-[clamp(36px,4vw,50px)] leading-[1.05] font-bold tracking-tight">{p.name}</h1>
             <div className="flex flex-wrap items-baseline gap-3.5">
-              <span className="font-serif text-[34px] font-semibold">{formatMNT(p.price)}</span>
+              <span className="text-[34px] font-semibold">{formatMNT(p.price)}</span>
               <span className="text-[13px] text-muted">{t.oneOfAKind}</span>
             </div>
           </div>
 
-          <div className="flex flex-col gap-3.5 bg-paper p-5">
+          <div className="flex flex-col gap-3.5 rounded-3xl bg-paper p-5">
             <div className="flex items-center justify-between gap-3">
               <strong className="text-sm">{t.condition}</strong>
               <Link href="/help#grades" className="text-[13px] text-olive underline">
@@ -80,7 +80,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </div>
 
           {facts.length > 0 && (
-            <div className="grid gap-px border border-line bg-line" style={{ gridTemplateColumns: `repeat(${facts.length}, minmax(0, 1fr))` }}>
+            <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line" style={{ gridTemplateColumns: `repeat(${facts.length}, minmax(0, 1fr))` }}>
               {facts.map(([k, v]) => (
                 <div key={k} className="flex flex-col gap-1 bg-cream p-3.5">
                   <span className="text-xs text-muted">{k}</span>
@@ -111,7 +111,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               <Avatar initials={seller.initials} size={56} />
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-xs text-muted">{t.seller}</span>
-                <Link href={`/shops/${seller.slug}`} className="font-serif text-2xl leading-tight font-semibold">
+                <Link href={`/shops/${seller.slug}`} className="text-2xl leading-tight font-semibold">
                   {seller.name}
                 </Link>
                 <span className="text-[13px] text-muted">{[seller.city, seller.district].filter(Boolean).join(", ")}</span>
@@ -181,7 +181,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       {seller && others.length > 0 && (
         <section className="pt-24">
           <div className="mb-7 flex flex-wrap items-baseline justify-between gap-4">
-            <h2 className="font-serif text-4xl font-medium">
+            <h2 className="text-4xl font-bold tracking-tight">
               {seller.name} {t.moreFrom}
             </h2>
             <Link href={`/shops/${seller.slug}`} className="link-caps">

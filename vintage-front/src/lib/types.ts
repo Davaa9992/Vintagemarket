@@ -100,6 +100,8 @@ export interface SessionUser {
   id: string;
   name: string;
   phone: string;
+  /** Шинэ бүртгэлд заавал, хуучин хэрэглэгчид байхгүй байж болно */
+  email?: string;
   role: "customer" | "seller" | "admin";
   shop?: { name: string; slug: string; initials: string; status: string };
 }

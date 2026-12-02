@@ -81,6 +81,6 @@ const getAllShops = async (search?: string) => {
 const setStatus = async (id: Types.ObjectId, status: IShop['status']) =>
     Shop.findByIdAndUpdate(id, { status }, { new: true, runValidators: true }).lean()
 
-const ShopService = { exists, getAllShops, setStatus, getShops, getShop, getByOwner, createShop, updateShop, initialsOf }
+const ShopService = { exists, getAllShops, setStatus, getShops, getShop, getByOwner, createShop, updateShop, initialsOf, defaultShopName: FormatHelpers.shopNameFromUser }
 
 export default ShopService

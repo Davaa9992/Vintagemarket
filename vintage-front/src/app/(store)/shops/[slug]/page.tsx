@@ -36,7 +36,7 @@ export default async function ShopPage({ params }: { params: Params }) {
             <Avatar initials={seller.initials} size={108} />
           </span>
           <div className="flex flex-col gap-1.5 pb-1.5">
-            <h1 className="font-serif text-[clamp(36px,4vw,52px)] leading-none font-medium">{seller.name}</h1>
+            <h1 className="text-[clamp(36px,4vw,52px)] leading-none font-bold tracking-tight">{seller.name}</h1>
             <span className="text-sm text-muted">
               {[seller.city, seller.district].filter(Boolean).join(", ")} · {lang === "mn" ? `${seller.since} ${t.since}` : `${t.since} ${seller.since}`}
             </span>
@@ -51,7 +51,7 @@ export default async function ShopPage({ params }: { params: Params }) {
       </div>
       <div className="mt-8 flex flex-wrap items-start gap-10">
         <p className="max-w-[720px] flex-[3_1_420px] text-base leading-[1.7] text-ink-2">{seller.bio}</p>
-        <dl className="grid flex-[2_1_300px] grid-cols-3 gap-px border border-line bg-line">
+        <dl className="grid flex-[2_1_300px] grid-cols-3 gap-px overflow-hidden rounded-2xl border border-line bg-line">
           {[
             [t.listingsStat, seller.listings],
             [t.soldStat, seller.sold],
@@ -59,7 +59,7 @@ export default async function ShopPage({ params }: { params: Params }) {
           ].map(([k, v]) => (
             <div key={k} className="bg-cream p-4">
               <dt className="text-xs text-muted">{k}</dt>
-              <dd className="mt-1 font-serif text-3xl font-semibold">{v}</dd>
+              <dd className="mt-1 text-3xl font-semibold">{v}</dd>
             </div>
           ))}
         </dl>
@@ -77,12 +77,12 @@ export default async function ShopPage({ params }: { params: Params }) {
         reviews={
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-6">
             {reviews.map((r) => (
-              <figure key={r.who + r.item} className="flex flex-col gap-3.5 bg-paper p-6">
+              <figure key={r.who + r.item} className="flex flex-col gap-3.5 rounded-3xl bg-paper p-6">
                 <span aria-label={`${r.stars}/5`} className="text-base tracking-[3px] text-olive">
                   {"★".repeat(r.stars)}
                   {"☆".repeat(5 - r.stars)}
                 </span>
-                <blockquote className="font-serif text-[22px] leading-snug">{r.text}</blockquote>
+                <blockquote className="text-[22px] leading-snug">{r.text}</blockquote>
                 <figcaption className="text-[13px] text-muted">
                   {r.who} · {r.item}
                 </figcaption>
@@ -96,7 +96,7 @@ export default async function ShopPage({ params }: { params: Params }) {
               [t.shipping, t.shippingText],
               [t.payment, t.paymentNote],
             ].map(([k, v]) => (
-              <div key={k} className="flex flex-col gap-2 border-t border-ink pt-4">
+              <div key={k} className="flex flex-col gap-2 rounded-2xl border border-line bg-cream p-5">
                 <strong>{k}</strong>
                 <span className="text-[15px] leading-relaxed text-ink-2">{v}</span>
               </div>

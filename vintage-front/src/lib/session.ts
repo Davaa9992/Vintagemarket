@@ -17,6 +17,7 @@ interface BackendMe {
   _id: string;
   full_name: string;
   phone: string;
+  email?: string;
   role: SessionUser["role"];
   shop?: SessionUser["shop"] | null;
 }
@@ -28,7 +29,7 @@ export async function getSession(): Promise<SessionUser | null> {
   if (!token) return null;
   try {
     const me = await apiFetch<BackendMe>("/user/info", { token });
-    return { id: me._id, name: me.full_name, phone: me.phone, role: me.role, shop: me.shop ?? undefined };
+    return { id: me._id, name: me.full_name, phone: me.phone, email: me.email || undefined, role: me.role, shop: me.shop ?? undefined };
   } catch {
     return null;
   }

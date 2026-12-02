@@ -22,7 +22,7 @@ export default async function AdminShops({ searchParams }: { searchParams: Searc
   return (
     <>
       <SearchForm q={q} placeholder={t.searchShops} label={t.search} />
-      <div className="overflow-x-auto border border-line bg-field">
+      <div className="overflow-x-auto rounded-3xl border border-line bg-cream">
         <table className="w-full min-w-[760px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs font-bold tracking-wider text-muted uppercase">

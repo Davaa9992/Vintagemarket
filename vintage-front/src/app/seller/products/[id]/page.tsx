@@ -22,7 +22,7 @@ export default async function EditListing({ params }: { params: Params }) {
       <Link href="/seller/products" className="text-[13px] text-olive underline">
         {t.backToListings}
       </Link>
-      <h1 className="mt-3 mb-7 font-serif text-[clamp(32px,4vw,44px)] leading-none font-medium">{t.editListing}</h1>
+      <h1 className="mt-3 mb-7 text-[clamp(32px,4vw,44px)] leading-none font-bold tracking-tight">{t.editListing}</h1>
       <ListingForm live={hasBackend} initial={product} />
     </>
   );

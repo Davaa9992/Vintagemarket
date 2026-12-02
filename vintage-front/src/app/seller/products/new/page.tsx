@@ -10,7 +10,7 @@ export default async function NewListing() {
   const { t } = await getDict();
   return (
     <>
-      <h1 className="mb-2 font-serif text-[clamp(32px,4vw,44px)] leading-none font-medium">{t.newListing}</h1>
+      <h1 className="mb-2 text-[clamp(32px,4vw,44px)] leading-none font-bold tracking-tight">{t.newListing}</h1>
       <p className="mb-7 text-sm text-muted">{t.newListingHint}</p>
       <ListingForm live={hasBackend} />
     </>

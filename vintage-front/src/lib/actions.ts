@@ -74,6 +74,7 @@ export async function registerAction(_: FormState, form: FormData): Promise<Form
       body: JSON.stringify({
         full_name: String(form.get("name") ?? "").trim(),
         phone: String(form.get("phone") ?? "").trim(),
+        email: String(form.get("email") ?? "").trim(),
         password: String(form.get("password") ?? ""),
       }),
     });
@@ -96,7 +97,7 @@ export async function openShopAction(_: FormState, form: FormData): Promise<Form
       method: "POST",
       token,
       body: JSON.stringify({
-        name: String(form.get("name") ?? "").trim(),
+        // Дэлгүүрийн нэрийг backend хэрэглэгчийн нэрээр автоматаар үүсгэнэ
         city: String(form.get("city") ?? "").trim(),
         district: String(form.get("district") ?? "").trim() || undefined,
         focus: String(form.get("focus") ?? "").trim() || undefined,
@@ -107,7 +108,8 @@ export async function openShopAction(_: FormState, form: FormData): Promise<Form
     return { error: message(e) };
   }
   revalidatePath("/seller", "layout");
-  redirect("/seller");
+  // Дэлгүүр нээсний дараа шууд анхны бараагаа (бодит зурагтай) нэмэх хуудас руу
+  redirect("/seller/products/new");
 }
 
 const num = (v: FormDataEntryValue | null) => {
@@ -139,6 +141,10 @@ async function listingBody(token: string, form: FormData): Promise<{ body?: Reco
   const keep = form.getAll("keep").map(String).filter(Boolean);
   const files = form.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
   const images = keep.slice(0, 8);
+  // Нийтлэх бараанд дор хаяж нэг бодит зураг заавал
+  if (form.get("intent") !== "draft" && images.length + files.length === 0) {
+    return { error: "Нийтлэхийн тулд дор хаяж нэг бодит зураг оруулна уу." };
+  }
   for (const f of files.slice(0, 8 - images.length)) images.push(await uploadImage(token, f));
 
   let extra: { label: string; cm: number }[] = [];

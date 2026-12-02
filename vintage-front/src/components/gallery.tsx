@@ -38,7 +38,7 @@ export function Gallery({ images, tone, name }: { images: string[]; tone: number
               aria-label={v.label}
               aria-pressed={k === i}
               onClick={() => setI(k)}
-              className={`w-[84px] cursor-pointer border-2 ${k === i ? "border-ink" : "border-transparent"}`}
+              className={`w-[84px] cursor-pointer overflow-hidden rounded-xl border-2 ${k === i ? "border-accent" : "border-transparent"}`}
             >
               <ProductArt src={v.src} tone={v.tone} zoom={v.zoom} sizes="84px" />
             </button>
