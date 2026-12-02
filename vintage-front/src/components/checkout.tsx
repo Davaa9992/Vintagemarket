@@ -5,11 +5,13 @@ import { demoOrder, hasBackend } from "@/lib/api";
 import { placeOrderAction } from "@/lib/actions";
 import { clearCart, removeFromCart, useCart, type CartItem } from "@/lib/cart";
 import { DELIVERY_FEE, formatMNT } from "@/lib/format";
+import { GRADE_NAMES } from "@/lib/i18n";
 import type { DeliveryMethod, PaymentMethod, Seller } from "@/lib/types";
 import { Avatar } from "./avatar";
 import { CheckIcon, QrIcon } from "./icons";
 import { useLang } from "./lang-provider";
 import { ProductArt } from "./product-art";
+import { StarRating } from "./star-rating";
 
 type Step = 0 | 1 | 2 | 3;
 
@@ -23,7 +25,7 @@ const PHONE_RE = /^[0-9]{8}$/;
 const BANKS = ["Хаан банк", "Голомт", "ХасБанк", "ТДБ", "Төрийн банк"];
 
 export function Checkout({ sellers }: { sellers: Seller[] }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const cart = useCart();
   const [step, setStep] = useState<Step>(0);
   const [delivery, setDelivery] = useState<DeliveryMethod>("ship");
@@ -151,7 +153,10 @@ export function Checkout({ sellers }: { sellers: Seller[] }) {
                             <Link href={`/products/${it.slug}`} className="font-serif text-[22px] leading-tight">
                               {it.name}
                             </Link>
-                            <span className="text-[13px] text-muted">{it.grade}</span>
+                            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-muted">
+                              <StarRating grade={it.grade} label={t.condition} word={GRADE_NAMES[lang][it.grade].short} size={13} />
+                              <span className="whitespace-nowrap">{GRADE_NAMES[lang][it.grade].short}</span>
+                            </span>
                             <button
                               type="button"
                               onClick={() => removeFromCart(it.id)}

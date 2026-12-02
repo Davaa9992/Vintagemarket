@@ -100,9 +100,9 @@ export interface BackendProduct {
   createdAt?: string;
 }
 
-/** /items/*.svg нь front-end-ийн чимэглэл тул хэвээр, бусад нь backend-ийн зураг */
+/** /items/*.svg (чимэглэл) болон /photos/*.jpg (жишээ зураг) нь front-end-ийн файл тул хэвээр, бусад нь backend-ийн зураг */
 function imageUrl(src: string): string {
-  if (/^https?:\/\//.test(src) || src.startsWith("/items/")) return src;
+  if (/^https?:\/\//.test(src) || src.startsWith("/items/") || src.startsWith("/photos/")) return src;
   const origin = API_URL.replace(/\/v\d+$/, "");
   return `${origin}${src.startsWith("/") ? "" : "/"}${src}`;
 }

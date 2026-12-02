@@ -9,6 +9,7 @@ import { CardIcon, TruckIcon } from "@/components/icons";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { getProduct, getProducts, getSeller } from "@/lib/api";
 import { formatMNT } from "@/lib/format";
+import { StarRating } from "@/components/star-rating";
 import { CATEGORY_NAMES, GRADE_NAMES } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
 
@@ -71,16 +72,9 @@ export default async function ProductPage({ params }: { params: Params }) {
                 {t.whatIsGrade}
               </Link>
             </div>
-            <div role="img" aria-label={`${t.condition}: ${p.grade}, ${G[p.grade].long}`} className="grid grid-cols-4 gap-1.5">
-              {(["A", "B", "C", "D"] as const).map((g) => (
-                <span
-                  key={g}
-                  className={`flex flex-col gap-0.5 px-2 py-2.5 text-[13px] font-bold ${g === p.grade ? "bg-olive text-on-ink" : "bg-cream text-faint"}`}
-                >
-                  <span>{g}</span>
-                  <span className="text-xs font-medium">{G[g].short}</span>
-                </span>
-              ))}
+            <div className="flex flex-wrap items-center gap-3">
+              <StarRating grade={p.grade} label={t.condition} word={G[p.grade].long} size={22} />
+              <strong className="text-base">{G[p.grade].long}</strong>
             </div>
             <p className="text-sm leading-relaxed text-ink-2">{p.gradeNote ?? G[p.grade].desc}</p>
           </div>
@@ -158,10 +152,10 @@ export default async function ProductPage({ params }: { params: Params }) {
             )}
             <details className="group">
               <summary>
-                {t.shippingReturns}
+                {t.shipping}
                 <span aria-hidden className="text-xl font-normal group-open:hidden">+</span><span aria-hidden className="hidden text-xl font-normal group-open:inline">–</span>
               </summary>
-              <p className="mb-5 text-[15px] leading-[1.7] text-ink-2">{t.shippingReturnsText}</p>
+              <p className="mb-5 text-[15px] leading-[1.7] text-ink-2">{t.shippingText}</p>
             </details>
             <details className="group">
               <summary>

@@ -6,6 +6,7 @@ import { VISIBLE_CATEGORY_SLUGS, type CategorySlug } from "@/lib/types";
 import { formatMNT } from "@/lib/format";
 import { CloseIcon, SearchIcon } from "./icons";
 import { useLang } from "./lang-provider";
+import { GRADE_STARS, StarRating } from "./star-rating";
 
 const GRADES = ["A", "B", "C", "D"] as const;
 
@@ -89,8 +90,8 @@ export function ProductFilters({ counts }: { counts: Record<CategorySlug, number
           {GRADES.map((g) => (
             <label key={g} className={ck}>
               <input type="checkbox" className={box} checked={grades.includes(g)} onChange={() => toggle("grade", g)} />
-              <span className="inline-flex size-[26px] items-center justify-center border border-ink text-[13px] font-bold">{g}</span>
-              <span>{GRADE_NAMES[lang][g].long}</span>
+              <StarRating grade={g} label={t.condition} word={GRADE_NAMES[lang][g].long} size={14} />
+              <span>{GRADE_NAMES[lang][g].short}</span>
             </label>
           ))}
         </fieldset>
@@ -127,7 +128,7 @@ export function ActiveChips() {
       .map((c) => ({ label: CATEGORY_NAMES[lang][c], remove: () => toggle("category", c) })),
     ...get("grade")
       .filter((g): g is (typeof GRADES)[number] => (GRADES as readonly string[]).includes(g))
-      .map((g) => ({ label: `${g} · ${GRADE_NAMES[lang][g].short}`, remove: () => toggle("grade", g) })),
+      .map((g) => ({ label: `${GRADE_STARS[g]}★ · ${GRADE_NAMES[lang][g].short}`, remove: () => toggle("grade", g) })),
   ];
   const min = sp.get("min");
   const max = sp.get("max");

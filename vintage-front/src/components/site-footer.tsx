@@ -22,7 +22,6 @@ export function SiteFooter({ t }: { t: Dict }) {
           <strong className={head}>{t.footerHelp}</strong>
           <Link href="/track" className={a}>{t.trackOrder}</Link>
           <Link href="/help#delivery" className={a}>{t.delivery}</Link>
-          <Link href="/help#returns" className={a}>{t.returns}</Link>
           <Link href="/help#payment" className={a}>{t.payment}</Link>
           <Link href="/help#contact" className={a}>{t.contact}</Link>
         </div>

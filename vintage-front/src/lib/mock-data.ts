@@ -1,13 +1,16 @@
 // Жишээ өгөгдөл. Backend (NEXT_PUBLIC_API_URL) холбогдоогүй үед ашиглагдана.
 import type { Category, Product, Review, Seller, SellerOrder } from "./types";
 
+/** Бодит зурагтай жишээ бараа (public/photos/<slug>.jpg, эх сурвалж: public/photos/CREDITS.md) */
+export const PHOTO_SLUGS = new Set(["chest", "camera", "denim", "chair", "radio"]);
+
 export const CATEGORIES: Category[] = [
-  { slug: "clothing", image: "/items/deel.svg" },
+  { slug: "clothing", image: "/photos/denim.jpg" },
   { slug: "accessories", image: "/items/bag.svg" },
-  { slug: "home", image: "/items/chair.svg" },
+  { slug: "home", image: "/photos/chair.jpg" },
   { slug: "collectibles", image: "/items/stamps.svg" },
   { slug: "antiques", image: "/items/snuff.svg" },
-  { slug: "electronics", image: "/items/camera.svg" },
+  { slug: "electronics", image: "/photos/radio.jpg" },
   { slug: "media", image: "/items/record.svg" },
   { slug: "toys", image: "/items/car.svg" },
 ];
@@ -70,7 +73,7 @@ type Row = [string, string, Product["category"], Product["era"], Product["decade
 const ROWS: Row[] = [
   ["deel", "Ноосон дээл, торгон бүстэй", "clothing", "1970-аад он", "70", 280000, "A", "hadgalsan-tsag"],
   ["chest", "Будгаар чимсэн модон авдар", "home", "1950-аад он", "old", 1200000, "B", "goviin-avdar"],
-  ["camera", "«Зенит-Е» хальсан аппарат", "electronics", "1970-аад он", "70", 185000, "A", "retro-khoroolol"],
+  ["camera", "Хуучин хальсан аппарат", "electronics", "1970-аад он", "70", 185000, "A", "retro-khoroolol"],
   ["bracelet", "Мөнгөн бугуйвч, оюу шүрэнтэй", "accessories", "1960-аад он", "60", 260000, "A", "hadgalsan-tsag"],
   ["snuff", "Хаш хөөрөг, шүрэн таглаатай", "antiques", "XIX зууны сүүл", "old", 650000, "B", "goviin-avdar"],
   ["record", "Ардын дууны пянз", "media", "1960-аад он", "60", 35000, "C", "retro-khoroolol"],
@@ -117,7 +120,7 @@ const DETAILS: Record<string, Partial<Product>> = {
   },
 };
 
-const DEFAULT_DESC = "Худалдагч төлөв, хэмжээг шалгаж бичсэн. Нэмэлт зураг хэрэгтэй бол худалдагчаас асуугаарай.";
+const DEFAULT_DESC = "Худалдагч нөхцөл, хэмжээг шалгаж бичсэн. Нэмэлт зураг хэрэгтэй бол худалдагчаас асуугаарай.";
 
 export const PRODUCTS: Product[] = ROWS.map((r, i) => {
   const [img, name, category, era, decade, price, grade, seller] = r;
@@ -133,7 +136,7 @@ export const PRODUCTS: Product[] = ROWS.map((r, i) => {
     decade,
     grade,
     price,
-    images: [`/items/${img}.svg`],
+    images: [PHOTO_SLUGS.has(img) ? `/photos/${img}.jpg` : `/items/${img}.svg`],
     tone: i,
     seller,
     size: d.size,

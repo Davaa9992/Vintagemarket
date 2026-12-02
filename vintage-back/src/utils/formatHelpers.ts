@@ -15,8 +15,8 @@ function escapeRegex(value: string): string {
 
 function isUrl(value: unknown): boolean {
     if (typeof value !== 'string') return false
-    // /uploads/: backend-ийн зураг, /items/: front-end-ийн жишээ чимэглэл (seed)
-    if (value.startsWith('/uploads/') || /^\/items\/[\w-]+\.svg$/.test(value)) return true
+    // /uploads/: backend-ийн зураг, /items/: front-end-ийн жишээ чимэглэл, /photos/: front-end-ийн жишээ зураг (seed)
+    if (value.startsWith('/uploads/') || /^\/items\/[\w-]+\.svg$/.test(value) || /^\/photos\/[\w-]+\.jpg$/.test(value)) return true
     try {
         const url = new URL(value)
         return url.protocol === 'https:' || url.protocol === 'http:'

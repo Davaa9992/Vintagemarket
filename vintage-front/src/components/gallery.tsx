@@ -46,7 +46,7 @@ export function Gallery({ images, tone, name }: { images: string[]; tone: number
         </div>
       )}
       <div className="relative min-w-0 flex-[1_1_320px]">
-        <ProductArt src={cur.src} tone={cur.tone} zoom={cur.zoom} alt={`${name}, ${cur.label}`} sizes="(max-width: 768px) 100vw, 50vw" priority />
+        <ProductArt src={cur.src} tone={cur.tone} zoom={cur.zoom} fit="contain" alt={`${name}, ${cur.label}`} sizes="(max-width: 768px) 100vw, 50vw" priority />
         <span className="absolute bottom-4 left-4 bg-cream px-2.5 py-1.5 text-xs font-semibold">
           {cur.label} · {i + 1}/{views.length}
         </span>

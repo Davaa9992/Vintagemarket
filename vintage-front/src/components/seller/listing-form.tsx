@@ -6,6 +6,7 @@ import { CATEGORY_NAMES, GRADE_NAMES } from "@/lib/i18n";
 import { VISIBLE_CATEGORY_SLUGS, type Grade, type Product } from "@/lib/types";
 import { CloseIcon, PlusIcon } from "../icons";
 import { useLang } from "../lang-provider";
+import { StarRating } from "../star-rating";
 
 const MAX_PHOTOS = 8;
 
@@ -124,8 +125,9 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
             >
               <input type="radio" name="grade" value={g} checked={g === grade} onChange={() => setGrade(g)} className="mt-0.5 size-[18px] accent-olive" />
               <span className="flex flex-col gap-1">
-                <strong className="text-[15px]">
-                  {g} · {GRADE_NAMES[lang][g].short}
+                <strong className="flex flex-wrap items-center gap-2 text-[15px]">
+                  <StarRating grade={g} label={t.condition} word={GRADE_NAMES[lang][g].short} size={14} />
+                  {GRADE_NAMES[lang][g].short}
                 </strong>
                 <span className="text-xs leading-normal text-muted">{GRADE_NAMES[lang][g].desc}</span>
               </span>

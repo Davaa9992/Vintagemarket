@@ -93,7 +93,7 @@ export default async function ShopPage({ params }: { params: Params }) {
         about={
           <div className="grid max-w-[1000px] grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-8">
             {[
-              [t.shipping, t.shippingReturnsText],
+              [t.shipping, t.shippingText],
               [t.payment, t.paymentNote],
             ].map(([k, v]) => (
               <div key={k} className="flex flex-col gap-2 border-t border-ink pt-4">

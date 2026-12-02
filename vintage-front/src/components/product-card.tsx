@@ -3,6 +3,7 @@ import { formatMNT } from "@/lib/format";
 import { CATEGORY_NAMES, GRADE_NAMES, type Dict, type Lang } from "@/lib/i18n";
 import type { Product, Seller } from "@/lib/types";
 import { FavButton } from "./fav-button";
+import { StarRating } from "./star-rating";
 import { ProductArt } from "./product-art";
 
 export function ProductCard({
@@ -34,7 +35,9 @@ export function ProductCard({
             ) : (
               <>
                 {isNew && <span className={`${pill} bg-fresh tracking-wide text-fresh-ink uppercase`}>{t.newBadge}</span>}
-                <span className={`${pill} bg-chip text-ink`}>{`${p.grade} · ${GRADE_NAMES[lang][p.grade].short}`}</span>
+                <span className={`${pill} inline-flex items-center bg-chip`}>
+                  <StarRating grade={p.grade} label={t.condition} word={GRADE_NAMES[lang][p.grade].short} size={11} />
+                </span>
               </>
             )}
           </span>

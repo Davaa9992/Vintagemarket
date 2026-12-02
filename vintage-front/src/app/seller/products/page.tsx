@@ -3,7 +3,8 @@ import { ProductArt } from "@/components/product-art";
 import { DeleteListing } from "@/components/seller/delete-listing";
 import { getProducts, getSellerProducts } from "@/lib/api";
 import { formatMNT } from "@/lib/format";
-import { CATEGORY_NAMES } from "@/lib/i18n";
+import { StarRating } from "@/components/star-rating";
+import { CATEGORY_NAMES, GRADE_NAMES } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
 import { DEMO_SELLER } from "@/lib/session";
 import { getSellerContext } from "@/lib/seller";
@@ -53,7 +54,9 @@ export default async function SellerProducts() {
                   </span>
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">{CATEGORY_NAMES[lang][p.category]}</td>
-                <td className="px-4 py-3">{p.grade}</td>
+                <td className="px-4 py-3">
+                  <StarRating grade={p.grade} label={t.condition} word={GRADE_NAMES[lang][p.grade].short} size={13} />
+                </td>
                 <td className="px-4 py-3 font-bold whitespace-nowrap">{formatMNT(p.price)}</td>
                 <td className="px-4 py-3">
                   <span

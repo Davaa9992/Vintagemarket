@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getDict } from "@/lib/lang";
+import { StarRating } from "@/components/star-rating";
 import { GRADE_NAMES } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Тусламж" };
@@ -9,10 +10,9 @@ export default async function HelpPage() {
   const mn = lang === "mn";
   const sections: [string, string, string][] = [
     ["delivery", t.delivery, mn ? "Худалдагч бүр захиалгыг 2 ажлын өдөрт илгээнэ. Улаанбаатар дотор хаягаар хүргүүлэх эсвэл худалдагчаас очиж авах боломжтой. Орон нутаг руу унаагаар илгээнэ." : "Each seller ships within 2 working days. In Ulaanbaatar choose delivery or pick-up; provinces are sent by intercity transport."],
-    ["returns", t.returns, t.shippingReturnsText],
     ["payment", t.payment, mn ? "QPay-ээр шууд, эсвэл бараагаа хүлээн авахдаа бэлнээр төлнө. QPay төлбөрийг бараа хүргэгдэх хүртэл Vintage Mongolia хадгална." : "Pay instantly with QPay or in cash on delivery. QPay payments are held by Vintage Mongolia until delivery."],
     ["fees", t.feesAndPayouts, mn ? "Дэлгүүр нээх, бараа байршуулах үнэгүй. Бараа зарагдсан үед 10% шимтгэл суутгаж, үлдэгдлийг хүргэлт баталгаажсаны дараа шилжүүлнэ." : "Opening a shop and listing are free. A 10% commission is taken when an item sells; the rest is paid out after delivery."],
-    ["sell", t.howToSell, mn ? "Өдрийн гэрэлд олон өнцгөөс зураг авч, төлөв, хэмжээг сантиметрээр бичнэ үү." : "Photograph in daylight from several angles and give the condition and measurements in cm."],
+    ["sell", t.howToSell, mn ? "Өдрийн гэрэлд олон өнцгөөс зураг авч, нөхцөл, хэмжээг сантиметрээр бичнэ үү." : "Photograph in daylight from several angles and give the condition and measurements in cm."],
     ["contact", t.contact, mn ? "Асуулт байвал сайтын доод хэсгийн холбоосоор бидэнтэй холбогдоно уу." : "Questions? Reach us through the links at the bottom of the site."],
   ];
   return (
@@ -21,8 +21,8 @@ export default async function HelpPage() {
       <section id="grades" className="mb-10 flex scroll-mt-6 flex-col gap-3 border-t border-ink pt-5">
         <h2 className="font-serif text-3xl font-medium">{t.condition}</h2>
         {(["A", "B", "C", "D"] as const).map((g) => (
-          <p key={g} className="flex items-center gap-3.5 text-[15px]">
-            <span className="inline-flex size-9 flex-none items-center justify-center border border-ink font-bold">{g}</span>
+          <p key={g} className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[15px]">
+            <StarRating grade={g} label={t.condition} word={GRADE_NAMES[lang][g].long} size={18} className="w-[110px]" />
             <span>
               <strong>{GRADE_NAMES[lang][g].long}</strong> · {GRADE_NAMES[lang][g].desc}
             </span>

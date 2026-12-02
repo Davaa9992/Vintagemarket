@@ -14,6 +14,7 @@ export function ProductArt({
   sizes = "(max-width: 640px) 50vw, 25vw",
   priority,
   zoom,
+  fit = "cover",
 }: {
   src: string;
   tone?: number;
@@ -24,11 +25,13 @@ export function ProductArt({
   priority?: boolean;
   /** чимэглэлийн томруулалт: [left%, top%, width%] */
   zoom?: [number, number, number];
+  /** бодит зургийн багтаалт: карт дээр дүүргэх (cover), барааны хуудсанд бүтнээр (contain) */
+  fit?: "cover" | "contain";
 }) {
   if (!isIllustration(src)) {
     return (
       <span className={cx("relative block overflow-hidden rounded-xl bg-paper", ratio, className)}>
-        <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" priority={priority} unoptimized />
+        <Image src={src} alt={alt} fill sizes={sizes} className={fit === "contain" ? "object-contain" : "object-cover"} priority={priority} unoptimized />
       </span>
     );
   }

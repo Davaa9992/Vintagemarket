@@ -1,4 +1,4 @@
-/** Жишээ дэлгүүр, бараа. Front-end-ийн mock-data-тай ижил (зураг нь front-end-ийн /items/*.svg) */
+/** Жишээ дэлгүүр, бараа. Front-end-ийн mock-data-тай ижил (зураг нь front-end-ийн /items/*.svg эсвэл /photos/*.jpg) */
 import { IMeasurement, IShop, ProductDecade, ProductGrade } from '@root/interfaces'
 
 export interface SeedShop extends Pick<IShop, 'name' | 'slug' | 'city' | 'focus' | 'bio' | 'sold_count' | 'rating'> {
@@ -73,12 +73,12 @@ export interface SeedProduct {
     measurements?: IMeasurement[]
 }
 
-const DEFAULT_DESC = 'Худалдагч төлөв, хэмжээг шалгаж бичсэн. Нэмэлт зураг хэрэгтэй бол худалдагчаас асуугаарай.'
+const DEFAULT_DESC = 'Худалдагч нөхцөл, хэмжээг шалгаж бичсэн. Нэмэлт зураг хэрэгтэй бол худалдагчаас асуугаарай.'
 
 const ROWS: [string, string, string, string, ProductDecade, number, ProductGrade, string][] = [
     ['deel', 'Ноосон дээл, торгон бүстэй', 'clothing', '1970-аад он', '70', 280000, 'A', 'hadgalsan-tsag'],
     ['chest', 'Будгаар чимсэн модон авдар', 'home', '1950-аад он', 'old', 1200000, 'B', 'goviin-avdar'],
-    ['camera', '«Зенит-Е» хальсан аппарат', 'electronics', '1970-аад он', '70', 185000, 'A', 'retro-khoroolol'],
+    ['camera', 'Хуучин хальсан аппарат', 'electronics', '1970-аад он', '70', 185000, 'A', 'retro-khoroolol'],
     ['bracelet', 'Мөнгөн бугуйвч, оюу шүрэнтэй', 'accessories', '1960-аад он', '60', 260000, 'A', 'hadgalsan-tsag'],
     ['snuff', 'Хаш хөөрөг, шүрэн таглаатай', 'antiques', 'XIX зууны сүүл', 'old', 650000, 'B', 'goviin-avdar'],
     ['record', 'Ардын дууны пянз', 'media', '1960-аад он', '60', 35000, 'C', 'retro-khoroolol'],
@@ -137,3 +137,6 @@ export const SEED_PRODUCTS: SeedProduct[] = ROWS.map(([slug, name, category, era
     description: DEFAULT_DESC,
     ...DETAILS[slug]
 }))
+
+/** Бодит зурагтай бараа (front-end-ийн public/photos/<slug>.jpg) */
+export const PHOTO_SLUGS = ['chest', 'camera', 'denim', 'chair', 'radio']

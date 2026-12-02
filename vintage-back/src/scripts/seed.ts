@@ -11,7 +11,7 @@ import logger from '@root/loaders/logger'
 import '@root/loaders/db'
 import { Category, Product, Shop, User } from '@root/models'
 import { CategoryService, ShopService } from '@root/services'
-import { SEED_PRODUCTS, SEED_SHOPS } from './seedData'
+import { PHOTO_SLUGS, SEED_PRODUCTS, SEED_SHOPS } from './seedData'
 
 async function seedAdmin(): Promise<void> {
     const { phone, email, password } = config.admin
@@ -55,7 +55,7 @@ async function seedProducts(): Promise<void> {
             ...data,
             category_id: category._id,
             shop_id: shop._id,
-            images: [`/items/${p.slug}.svg`],
+            images: [PHOTO_SLUGS.includes(p.slug) ? `/photos/${p.slug}.jpg` : `/items/${p.slug}.svg`],
             quantity: 1,
             published: 1,
             status: 'available',

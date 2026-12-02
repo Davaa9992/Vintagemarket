@@ -1,6 +1,6 @@
 import { Document, Types } from 'mongoose'
 
-/** Төлвийн зэрэглэл: A маш сайн, B сайн, C ул мөртэй, D засвар шаардлагатай */
+/** Нөхцлийн зэрэглэл: A шинэ, B эдэлгээ байхгүй, C эдэлгээтэй, D эдэлгээ ихтэй */
 export const PRODUCT_GRADES = ['A', 'B', 'C', 'D'] as const
 export type ProductGrade = (typeof PRODUCT_GRADES)[number]
 
