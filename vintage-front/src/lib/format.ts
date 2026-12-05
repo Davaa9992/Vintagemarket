@@ -1,3 +1,8 @@
+/** Хэрэглэгч, барааны дугаар: serialNo("U", 123) → "U-000123". Дугааргүй бол хоосон */
+export function serialNo(prefix: "U" | "B", n?: number): string {
+  return n ? `${prefix}-${String(n).padStart(6, "0")}` : "";
+}
+
 /** 280000 → "280,000₮" */
 export function formatMNT(n: number): string {
   return `${Math.round(n).toLocaleString("en-US")}₮`;

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { createListingAction, updateListingAction, uploadPhotoAction } from "@/lib/actions";
 import { COMMISSION, formatMNT } from "@/lib/format";
-import { CATEGORY_NAMES, GRADE_NAMES } from "@/lib/i18n";
-import { VISIBLE_CATEGORY_SLUGS, type CategorySlug, type Grade, type Product } from "@/lib/types";
+import { categoryLabel, GRADE_NAMES, productCategoryName } from "@/lib/i18n";
+import type { Category, CategorySlug, Grade, Product } from "@/lib/types";
 import { CloseIcon, PlusIcon } from "../icons";
 import { useLang } from "../lang-provider";
 import { StarRating } from "../star-rating";
@@ -19,17 +19,25 @@ const SIZED_CATEGORIES: readonly CategorySlug[] = ["clothing", "accessories", "h
 /** Шинэ бараа нэмэх, эсвэл initial өгвөл засах форм (нэг карт) */
 export function ListingForm({
   live = false,
+  categories,
   initial,
   location,
 }: {
   live?: boolean;
+  /** Сайтад харагдах ангиллууд (админ удирдана) */
+  categories: Category[];
   initial?: Product;
   /** Профайл дахь байршил: урьдчилан бөглөнө */
   location?: { city?: string; district?: string };
 }) {
   const { lang, t } = useLang();
   const [grade, setGrade] = useState<Grade>(initial?.grade ?? "B");
-  const [category, setCategory] = useState<CategorySlug>(initial?.category ?? VISIBLE_CATEGORY_SLUGS[0]);
+  const [category, setCategory] = useState<CategorySlug>(initial?.category ?? categories[0]?.slug ?? "");
+  // Засах бараа нуусан ангилалд байвал тэр ангиллыг сонголтод үлдээнэ (өөр ангилал руу шилжүүлж болно)
+  const options =
+    initial && !categories.some((c) => c.slug === initial.category)
+      ? [...categories.map((c) => ({ slug: c.slug, label: categoryLabel(c, lang) })), { slug: initial.category, label: productCategoryName(initial, lang) }]
+      : categories.map((c) => ({ slug: c.slug, label: categoryLabel(c, lang) }));
   const [price, setPrice] = useState(initial ? String(initial.price) : "");
   // file-гүй нь аль хэдийн хадгалагдсан зураг
   const [photos, setPhotos] = useState<{ file?: File; url: string; busy?: boolean; white?: boolean }[]>(() => (initial?.images ?? []).map((url) => ({ url })));
@@ -168,16 +176,14 @@ export function ListingForm({
 
       <label className="label">
         {t.category}
-        <select className="field" name="category" value={category} onChange={(e) => setCategory(e.target.value as CategorySlug)}>
-          {(initial?.category && !VISIBLE_CATEGORY_SLUGS.includes(initial.category)
-            ? [...VISIBLE_CATEGORY_SLUGS, initial.category]
-            : VISIBLE_CATEGORY_SLUGS
-          ).map((c) => (
-            <option key={c} value={c}>
-              {CATEGORY_NAMES[lang][c]}
+        <select className="field" name="category" required value={category} onChange={(e) => setCategory(e.target.value)}>
+          {options.map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.label}
             </option>
           ))}
         </select>
+        {initial && <input type="hidden" name="initial_category" value={initial.category} />}
       </label>
 
       <fieldset>

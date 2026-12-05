@@ -3,12 +3,14 @@ import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { IUser, IUserMethods, USER_ROLES } from '@root/interfaces'
 import config from '@root/config'
+import { nextNumber } from './counter.model'
 
 type UserModel = Model<IUser, object, IUserMethods>
 
 const schema = new Schema<IUser, UserModel, IUserMethods>(
     {
         phone: { type: String, required: true, trim: true },
+        number: { type: Number },
         email: { type: String, lowercase: true, trim: true },
         pass_hash: { type: String, select: false },
         full_name: { type: String, required: true, trim: true },
@@ -29,6 +31,7 @@ schema.index({ phone: 1 }, { unique: true })
 // Имэйл сонголтоор тул зөвхөн байгаа үед давхцахгүй
 schema.index({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: 'string' } } })
 schema.index({ role: 1 })
+schema.index({ number: 1 }, { unique: true, partialFilterExpression: { number: { $type: 'number' } } })
 
 schema.methods.checkPassword = async function (password: string): Promise<boolean> {
     if (!this.pass_hash) return false
@@ -42,6 +45,7 @@ schema.methods.generateAuthToken = function (): string {
 }
 
 schema.pre('save', async function () {
+    if (this.isNew && !this.number) this.number = await nextNumber('user')
     if (this.isModified('pass_hash')) {
         this.pass_hash = await bcrypt.hash(this.pass_hash, 10)
     }

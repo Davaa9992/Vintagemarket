@@ -3,6 +3,7 @@
 /** Нөхцлийн зэрэглэл: A шинэ, B эдэлгээ байхгүй, C эдэлгээтэй, D эдэлгээ ихтэй (дэлгэц дээр 5/4/3/2 од) */
 export type Grade = "A" | "B" | "C" | "D";
 
+/** Жишээ (backend-гүй) горимын ангиллууд. Backend-тэй үед ангиллыг админ удирдана */
 export const CATEGORY_SLUGS = [
   "clothing",
   "accessories",
@@ -13,13 +14,11 @@ export const CATEGORY_SLUGS = [
   "media",
   "toys",
 ] as const;
-export type CategorySlug = (typeof CATEGORY_SLUGS)[number];
+/** Ангиллын slug (админ шинээр нэмж болох тул ямар ч мөр) */
+export type CategorySlug = string;
 
-/** Нүүр хуудас болон толгойн цэснээс нуух ангиллууд (бараа нь /products дээр хэвээр) */
-export const HOME_HIDDEN_CATEGORIES: readonly CategorySlug[] = ["accessories", "collectibles", "antiques", "toys", "media"];
-export const VISIBLE_CATEGORY_SLUGS: readonly CategorySlug[] = CATEGORY_SLUGS.filter(
-  (c) => !HOME_HIDDEN_CATEGORIES.includes(c),
-);
+/** Жишээ горимд нуусан ангиллууд (backend-тэй үед өгөгдлийн сангийн visible талбар) */
+export const HOME_HIDDEN_CATEGORIES: readonly string[] = ["accessories", "collectibles", "antiques", "toys", "media"];
 
 /** Он үеийн шүүлтүүр */
 export const DECADES = ["old", "60", "70", "80", "90"] as const;
@@ -28,8 +27,17 @@ export type Decade = (typeof DECADES)[number];
 export type ProductStatus = "available" | "reserved" | "sold" | "draft";
 
 export interface Category {
+  id?: string;
   slug: CategorySlug;
+  /** Монгол нэр */
+  name: string;
+  /** Англи нэр (хоосон бол монгол нэр) */
+  nameEn?: string;
   image: string;
+  visible: boolean;
+  position?: number;
+  /** Нийтэд харагдах барааны тоо */
+  count?: number;
 }
 
 /** Зарагч: бүртгэлтэй хувь хүн */
@@ -47,10 +55,14 @@ export interface Measurement {
 
 export interface Product {
   id: string;
+  /** Давтагдахгүй дугаар (B-000045) */
+  number?: number;
   slug: string;
   name: string;
   description: string;
   category: CategorySlug;
+  /** Backend-ээс ирсэн ангиллын нэр (шинэ ангилалд) */
+  categoryName?: { mn: string; en?: string };
   era: string;
   decade: Decade;
   grade: Grade;
@@ -92,6 +104,8 @@ export interface SellerSummary {
 
 export interface SessionUser {
   id: string;
+  /** Давтагдахгүй дугаар (U-000123) */
+  number?: number;
   name: string;
   phone: string;
   /** Шинэ бүртгэлд заавал, хуучин хэрэглэгчид байхгүй байж болно */

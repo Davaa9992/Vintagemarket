@@ -5,12 +5,18 @@ export interface ICategory extends Document {
     name: string
     name_en?: string
     slug: string
+    /** Зураг (нүүр хуудасны ангиллын хэсэг). Хоосон бол сайт өөрийн зургийг ашиглана */
+    image?: string
     position: number
+    /** false бол сайтад харагдахгүй (цэс, шүүлтүүр, бараа нэмэх, бараанууд нь ч) */
+    visible: boolean
     createdAt?: Date
     updatedAt?: Date
 }
 
-/** Анх өгөгдлийн сан хоосон үед үүсэх 8 ангилал */
+/** Анх өгөгдлийн сан хоосон үед үүсэх 8 ангилал. Сайтад эхлээд эдгээр гурав л харагдана */
+export const VISIBLE_BY_DEFAULT = ['clothing', 'home', 'electronics']
+
 export const DEFAULT_CATEGORIES: { name: string; name_en: string; slug: string }[] = [
     { name: 'Хувцас, загвар', name_en: 'Clothing & Fashion', slug: 'clothing' },
     { name: 'Дагалдах хэрэгсэл', name_en: 'Accessories', slug: 'accessories' },

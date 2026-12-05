@@ -20,6 +20,8 @@ export interface IMeasurement {
 export interface IProduct extends Document {
     /** Зарагч (бүртгэлтэй хэрэглэгч). Хувь хүн өөрийн нэрээр шууд зарна */
     seller_id: Types.ObjectId
+    /** Давтагдахгүй дараалсан дугаар (B-000045 гэж харуулна) */
+    number?: number
     /** Зарагчийн харагдах нэр (бараа нэмэх үеийн овог нэр) */
     seller_name: string
     /** Барааны байршил: хот/аймаг, дүүрэг/сум */

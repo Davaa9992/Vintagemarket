@@ -4,7 +4,7 @@ import type { Category, Product, ProductSeller, SellerOrder } from "./types";
 /** Бодит зурагтай жишээ бараа (public/photos/<slug>.jpg, эх сурвалж: public/photos/CREDITS.md) */
 export const PHOTO_SLUGS = new Set(["chest", "camera", "denim", "chair", "radio"]);
 
-export const CATEGORIES: Category[] = [
+export const CATEGORIES: Pick<Category, "slug" | "image">[] = [
   { slug: "clothing", image: "/photos/denim.jpg" },
   { slug: "accessories", image: "/items/bag.svg" },
   { slug: "home", image: "/photos/chair.jpg" },

@@ -1,7 +1,9 @@
 import { FilterQuery, Types } from 'mongoose'
 import { Category, Product, User } from '@root/models'
+import CategoryService, { VISIBLE } from './category.service'
 import { IPagination, IProduct } from '@root/interfaces'
 import { FormatHelpers } from '@root/utils'
+import { parseSerial } from '@root/utils/serialNo'
 
 export interface ProductFilter {
     /** ангиллын slug, таслалаар олныг: "home,electronics" */
@@ -28,7 +30,7 @@ const SORTS: Record<string, Record<string, 1 | -1>> = {
     price_desc: { price: -1, createdAt: -1 }
 }
 
-const CATEGORY_FIELDS = 'name name_en slug'
+const CATEGORY_FIELDS = 'name name_en slug visible'
 
 /** Админ хаасан зарагчдын бараа нийтэд харагдахгүй */
 const blockedSellerIds = async (): Promise<Types.ObjectId[]> =>
@@ -43,9 +45,12 @@ const getProducts = async (pagination: IPagination, f: ProductFilter) => {
         filter.published = 1
         filter.status = { $ne: 'sold' }
         filter.seller_id = { $nin: await blockedSellerIds() }
+        // Нуусан ангиллын бараа нийтэд харагдахгүй
+        filter.category_id = { $nin: await CategoryService.hiddenIds() }
     } else if (f.status) filter.status = f.status
     if (f.category?.length) {
-        const categories = await Category.find({ slug: { $in: f.category } }).select('_id').lean()
+        const visibleOnly = !f.admin && !f.seller_id ? VISIBLE : {}
+        const categories = await Category.find({ slug: { $in: f.category }, ...visibleOnly }).select('_id').lean()
         if (!categories.length) return { items: [] as IProduct[], pagination: { ...pagination, total: 0, total_page: 0 } }
         filter.category_id = { $in: categories.map((c) => c._id) }
     }
@@ -54,7 +59,8 @@ const getProducts = async (pagination: IPagination, f: ProductFilter) => {
     if (f.decade?.length) filter.decade = { $in: f.decade }
     if (f.search) {
         const re = new RegExp(FormatHelpers.escapeRegex(f.search), 'i')
-        filter.$or = [{ name: re }, { brand: re }, { era: re }, { description: re }]
+        const no = parseSerial(f.search, 'B')
+        filter.$or = [{ name: re }, { brand: re }, { era: re }, { description: re }, ...(no ? [{ number: no }] : [])]
     }
     if (f.size) filter.size = new RegExp(`^${FormatHelpers.escapeRegex(f.size)}$`, 'i')
     if (f.min_price !== undefined || f.max_price !== undefined) {
@@ -80,6 +86,7 @@ const getProduct = async (idOrSlug: string, admin = false) => {
     if (!admin) {
         filter.published = 1
         filter.seller_id = { $nin: await blockedSellerIds() }
+        filter.category_id = { $nin: await CategoryService.hiddenIds() }
     }
     return Product.findOne(filter).populate('category_id', CATEGORY_FIELDS).lean()
 }

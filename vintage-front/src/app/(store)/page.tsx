@@ -3,21 +3,22 @@ import { NewInTabs } from "@/components/new-in-tabs";
 import { SearchIcon } from "@/components/icons";
 import { ProductArt } from "@/components/product-art";
 import { getCategories, getProducts } from "@/lib/api";
-import { CATEGORY_NAMES } from "@/lib/i18n";
+import { categoryLabel } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
-import { HOME_HIDDEN_CATEGORIES } from "@/lib/types";
 
 export default async function HomePage() {
   const { lang, t } = await getDict();
   const [products, categories] = await Promise.all([getProducts(), getCategories()]);
+  // Hero зураг тавилгын ангилал руу (нуусан бол бүх бараа руу)
+  const heroCat = categories.find((c) => c.slug === "home");
 
   return (
     <>
       {/* Hero: ирмэгээс ирмэг хүртэл том бодит зураг; толгой дээр нь давхарлана, гарчиг зүүн доод буланд */}
       <section className="relative flex flex-col overflow-hidden bg-panel text-ink md:min-h-[max(520px,80vh)] md:flex-row md:items-end">
         <Link
-          href="/products?category=home"
-          aria-label={CATEGORY_NAMES[lang].home}
+          href={heroCat ? `/products?category=${heroCat.slug}` : "/products"}
+          aria-label={heroCat ? categoryLabel(heroCat, lang) : t.allProducts}
           className="relative mt-[200px] block h-[min(44vh,340px)] sm:mt-[170px] md:absolute md:inset-0 md:mt-0 md:h-auto"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -66,20 +67,18 @@ export default async function HomePage() {
             </Link>
           </div>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] sm:gap-5">
-            {categories
-              .filter((c) => !HOME_HIDDEN_CATEGORIES.includes(c.slug))
-              .map((c, i) => (
-                <Link key={c.slug} href={`/products?category=${c.slug}`} className="group flex flex-col gap-2.5 rounded-3xl border border-line bg-cream p-3">
-                  <ProductArt src={c.image} tone={i + 1} ratio="aspect-square" />
-                  <span className="px-1 text-sm font-medium group-hover:underline">{CATEGORY_NAMES[lang][c.slug]}</span>
-                </Link>
-              ))}
+            {categories.map((c, i) => (
+              <Link key={c.slug} href={`/products?category=${c.slug}`} className="group flex flex-col gap-2.5 rounded-3xl border border-line bg-cream p-3">
+                <ProductArt src={c.image} tone={i + 1} ratio="aspect-square" />
+                <span className="px-1 text-sm font-medium group-hover:underline">{categoryLabel(c, lang)}</span>
+              </Link>
+            ))}
           </div>
         </section>
 
         {/* New in */}
         <section className="container-vm pt-16">
-          <NewInTabs products={products} />
+          <NewInTabs products={products} categories={categories} />
         </section>
       </div>
     </>

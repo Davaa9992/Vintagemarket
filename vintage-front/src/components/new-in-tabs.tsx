@@ -1,16 +1,19 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { VISIBLE_CATEGORY_SLUGS, type CategorySlug, type Product } from "@/lib/types";
-import { CATEGORY_NAMES } from "@/lib/i18n";
+import type { Category, Product } from "@/lib/types";
+import { categoryLabel } from "@/lib/i18n";
 import { useLang } from "./lang-provider";
 import { ProductCard, ProductGrid } from "./product-card";
 
-const TABS: ("all" | CategorySlug)[] = ["all", ...VISIBLE_CATEGORY_SLUGS];
-
-export function NewInTabs({ products }: { products: Product[] }) {
+export function NewInTabs({ products, categories }: { products: Product[]; categories: Category[] }) {
   const { lang, t } = useLang();
-  const [tab, setTab] = useState<(typeof TABS)[number]>("all");
+  const [tab, setTab] = useState("all");
+  const tabs = ["all", ...categories.map((c) => c.slug)];
+  const label = (id: string) => {
+    const c = categories.find((x) => x.slug === id);
+    return c ? categoryLabel(c, lang) : t.all;
+  };
   const list = products.filter((p) => tab === "all" || p.category === tab).slice(0, 8);
 
   return (
@@ -24,7 +27,7 @@ export function NewInTabs({ products }: { products: Product[] }) {
         </div>
         <div>
           <div role="group" aria-label={t.filters} className="flex flex-wrap gap-2">
-            {TABS.map((id) => (
+            {tabs.map((id) => (
               <button
                 key={id}
                 type="button"
@@ -34,7 +37,7 @@ export function NewInTabs({ products }: { products: Product[] }) {
                   tab === id ? "border-accent bg-accent text-on-ink" : "border-line bg-cream text-ink hover:border-ink"
                 }`}
               >
-                {id === "all" ? t.all : CATEGORY_NAMES[lang][id]}
+                {id === "all" ? t.all : label(id)}
               </button>
             ))}
           </div>

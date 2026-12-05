@@ -6,7 +6,9 @@ const schema = new Schema<ICategory>(
         name: { type: String, required: true, trim: true },
         name_en: { type: String, trim: true },
         slug: { type: String, required: true, trim: true, lowercase: true },
-        position: { type: Number, default: 0 }
+        image: { type: String, trim: true },
+        position: { type: Number, default: 0 },
+        visible: { type: Boolean, default: true }
     },
     { timestamps: true }
 )

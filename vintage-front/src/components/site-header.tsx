@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { CATEGORY_NAMES, type Dict, type Lang } from "@/lib/i18n";
-import { VISIBLE_CATEGORY_SLUGS } from "@/lib/types";
+import { getCategories } from "@/lib/api";
+import { categoryLabel, type Dict, type Lang } from "@/lib/i18n";
 import { LangSwitch } from "./lang-provider";
 import { AccountLink, CartLink, FavCount, HeaderShell, HomeNavLink, MobileMenu, SearchButton } from "./header-client";
 import { Wordmark } from "./wordmark";
 
-export function SiteHeader({ lang, t }: { lang: Lang; t: Dict }) {
+export async function SiteHeader({ lang, t }: { lang: Lang; t: Dict }) {
+  // Админы "харуулах" гэж тэмдэглэсэн ангиллууд
+  const categories = await getCategories();
   const menuLinks = [
     { href: "/", label: t.homePage },
     { href: "/products", label: t.newIn },
-    ...VISIBLE_CATEGORY_SLUGS.map((c) => ({ href: `/products?category=${c}`, label: CATEGORY_NAMES[lang][c] })),
+    ...categories.map((c) => ({ href: `/products?category=${c.slug}`, label: categoryLabel(c, lang) })),
   ];
   return (
     <HeaderShell>
@@ -46,9 +48,9 @@ export function SiteHeader({ lang, t }: { lang: Lang; t: Dict }) {
         <Link href="/products">
           {t.newIn}
         </Link>
-        {VISIBLE_CATEGORY_SLUGS.map((c) => (
-          <Link key={c} href={`/products?category=${c}`}>
-            {CATEGORY_NAMES[lang][c]}
+        {categories.map((c) => (
+          <Link key={c.slug} href={`/products?category=${c.slug}`}>
+            {categoryLabel(c, lang)}
           </Link>
         ))}
       </nav>

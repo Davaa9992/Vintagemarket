@@ -2,6 +2,8 @@
 // NEXT_PUBLIC_API_URL (жишээ нь http://localhost:5000/v1) тохируулаагүй бол жишээ өгөгдөл ашиглана.
 // API_SERVER_URL: server талаас дуудах дотоод хаяг (Docker-т http://back:5000/v1). Хоосон бол NEXT_PUBLIC_API_URL.
 import { unstable_rethrow } from "next/navigation";
+import { cache } from "react";
+import { CATEGORY_NAMES } from "./i18n";
 import { CATEGORIES, PRODUCTS } from "./mock-data";
 import type {
   Category,
@@ -16,7 +18,7 @@ import type {
   SellerOrderStatus,
   SellerSummary,
 } from "./types";
-import { CATEGORY_SLUGS, DECADES, HOME_HIDDEN_CATEGORIES } from "./types";
+import { DECADES, HOME_HIDDEN_CATEGORIES } from "./types";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 export const hasBackend = API_URL.length > 0;
@@ -63,10 +65,11 @@ const apiGet = <T>(path: string) => apiFetch<T>(path);
 
 export interface BackendProduct {
   _id: string;
+  number?: number;
   name: string;
   slug: string;
   description?: string;
-  category_id?: { slug?: string } | string;
+  category_id?: { slug?: string; name?: string; name_en?: string } | string;
   seller_id?: string;
   seller_name?: string;
   city?: string;
@@ -96,15 +99,17 @@ function imageUrl(src: string): string {
 const GRADES: readonly string[] = ["A", "B", "C", "D"];
 
 export function mapProduct(p: BackendProduct, i = 0): Product {
-  const catSlug = typeof p.category_id === "object" ? p.category_id?.slug : undefined;
-  const category = (CATEGORY_SLUGS as readonly string[]).includes(catSlug ?? "") ? (catSlug as CategorySlug) : "clothing";
+  const cat = typeof p.category_id === "object" ? p.category_id : undefined;
+  const category: CategorySlug = cat?.slug || "clothing";
   return {
     id: p._id,
+    number: p.number,
     slug: p.slug,
     name: p.name,
     description: p.description ?? "",
     gradeNote: p.grade_note || undefined,
     category,
+    categoryName: cat?.name ? { mn: cat.name, en: cat.name_en || undefined } : undefined,
     era: p.era ?? "",
     decade: (DECADES as readonly string[]).includes(p.decade ?? "") ? (p.decade as Decade) : "old",
     grade: GRADES.includes(p.grade ?? "") ? (p.grade as Grade) : "B",
@@ -123,7 +128,7 @@ export function mapProduct(p: BackendProduct, i = 0): Product {
 
 // ---- Шүүлт ----
 
-/** Нуусан ангиллын бараа нийтийн хуудсанд гарахгүй (өгөгдлийн санд хэвээр) */
+/** Жишээ горимд нуусан ангиллын бараа гарахгүй (backend-тэй үед backend өөрөө шүүнэ) */
 export function isPublicCategory(p: Product): boolean {
   return !HOME_HIDDEN_CATEGORIES.includes(p.category);
 }
@@ -167,7 +172,7 @@ export async function getProducts(q: ProductQuery = {}): Promise<Product[]> {
   if (!hasBackend) return filterProducts(PRODUCTS, q);
   try {
     const items = await apiGet<BackendProduct[]>(`/product?${toSearch(q)}`);
-    return items.map(mapProduct).filter(isPublicCategory);
+    return items.map(mapProduct);
   } catch (e) {
     // Next.js-ийн dynamic/redirect дохиог залгихгүй
     unstable_rethrow(e);
@@ -179,8 +184,8 @@ export async function getProducts(q: ProductQuery = {}): Promise<Product[]> {
 export async function getProduct(slug: string): Promise<Product | undefined> {
   if (!hasBackend) return PRODUCTS.find((p) => p.slug === slug && isPublicCategory(p));
   try {
-    const p = mapProduct(await apiGet<BackendProduct>(`/product/${encodeURIComponent(slug)}`));
-    return isPublicCategory(p) ? p : undefined;
+    // Нуусан ангиллын бараанд backend 404 буцаана
+    return mapProduct(await apiGet<BackendProduct>(`/product/${encodeURIComponent(slug)}`));
   } catch (e) {
     // Next.js-ийн dynamic/redirect дохиог залгихгүй
     unstable_rethrow(e);
@@ -189,9 +194,55 @@ export async function getProduct(slug: string): Promise<Product | undefined> {
   }
 }
 
-export async function getCategories(): Promise<Category[]> {
-  return CATEGORIES;
+export interface BackendCategory {
+  _id: string;
+  name: string;
+  name_en?: string;
+  slug: string;
+  image?: string;
+  position?: number;
+  visible?: boolean;
+  product_count?: number;
+  total_count?: number;
 }
+
+/** Зураггүй ангилалд сайтын жишээ зураг */
+const categoryImage = (slug: string, image?: string) =>
+  image ? imageUrl(image) : (CATEGORIES.find((c) => c.slug === slug)?.image ?? "/items/bag.svg");
+
+export function mapCategory(c: BackendCategory): Category {
+  return {
+    id: c._id,
+    slug: c.slug,
+    name: c.name,
+    nameEn: c.name_en || undefined,
+    image: categoryImage(c.slug, c.image),
+    visible: c.visible !== false,
+    position: c.position,
+    count: c.product_count,
+  };
+}
+
+/** Нийтэд харагдах ангиллууд (админы тохируулсан дарааллаар). Нэг хүсэлтэд нэг удаа татна */
+export const getCategories = cache(async (): Promise<Category[]> => {
+  if (!hasBackend) {
+    return CATEGORIES.filter((c) => !HOME_HIDDEN_CATEGORIES.includes(c.slug)).map((c, i) => ({
+      ...c,
+      name: CATEGORY_NAMES.mn[c.slug],
+      nameEn: CATEGORY_NAMES.en[c.slug],
+      visible: true,
+      position: i + 1,
+      count: PRODUCTS.filter((p) => p.category === c.slug && p.status === "available").length,
+    }));
+  }
+  try {
+    return (await apiGet<BackendCategory[]>("/category")).map(mapCategory);
+  } catch (e) {
+    unstable_rethrow(e);
+    console.error("[api] categories:", e);
+    return [];
+  }
+});
 
 // ---- Миний бараа, борлуулалт (token шаардлагатай, server талаас) ----
 
@@ -323,12 +374,14 @@ export interface AdminSummary {
 
 export interface AdminProduct {
   id: string;
+  number?: number;
   slug: string;
   name: string;
   image: string;
   tone: number;
   price: number;
   category: CategorySlug;
+  categoryName?: Product["categoryName"];
   seller: string;
   city: string;
   status: Product["status"];
@@ -336,12 +389,15 @@ export interface AdminProduct {
 
 export interface AdminUser {
   id: string;
+  number?: number;
   name: string;
   phone: string;
   email?: string;
   role: string;
   blocked: boolean;
   createdAt: string;
+  city?: string;
+  lastLogin?: string;
 }
 
 export async function getAdminSummary(token: string): Promise<AdminSummary> {
@@ -384,12 +440,14 @@ export async function getAdminProducts(token: string, search?: string): Promise<
     const p = mapProduct(x, i);
     return {
       id: p.id,
+      number: p.number,
       slug: p.slug,
       name: p.name,
       image: p.images[0],
       tone: p.tone,
       price: p.price,
       category: p.category,
+      categoryName: p.categoryName,
       seller: p.seller.name,
       city: [p.seller.city, p.seller.district].filter(Boolean).join(", "),
       status: p.status,
@@ -400,9 +458,95 @@ export async function getAdminProducts(token: string, search?: string): Promise<
 export async function getAdminUsers(token: string, search?: string): Promise<AdminUser[]> {
   const s = new URLSearchParams({ limit: "100" });
   if (search) s.set("search", search);
-  const items = await apiFetch<{ _id: string; full_name: string; phone: string; email?: string; role: string; blocked?: number; createdAt: string }[]>(
+  const items = await apiFetch<BackendUser[]>(
     `/admin/user?${s}`,
     { token },
   );
-  return items.map((u) => ({ id: u._id, name: u.full_name, phone: u.phone, email: u.email || undefined, role: u.role, blocked: u.blocked === 1, createdAt: u.createdAt }));
+  return items.map(mapUser);
+}
+
+interface BackendUser {
+  _id: string;
+  number?: number;
+  full_name: string;
+  phone: string;
+  email?: string;
+  role: string;
+  blocked?: number;
+  city?: string;
+  district?: string;
+  createdAt: string;
+  last_login_at?: string;
+}
+
+const mapUser = (u: BackendUser): AdminUser => ({
+  id: u._id,
+  number: u.number,
+  name: u.full_name,
+  phone: u.phone,
+  email: u.email || undefined,
+  role: u.role,
+  blocked: u.blocked === 1,
+  createdAt: u.createdAt,
+  city: [u.city, u.district].filter(Boolean).join(", ") || undefined,
+  lastLogin: u.last_login_at,
+});
+
+export interface AdminUserDetail {
+  user: AdminUser;
+  products: { id: string; number?: number; name: string; slug: string; price: number; status: Product["status"]; image: string; createdAt: string }[];
+  sales: { id: string; code: string; createdAt: string; buyer: { name: string; phone: string }; items: string; status: SellerOrderStatus; subtotal: number; commission: number; payout: number }[];
+  purchases: { id: string; code: string; createdAt: string; status: AdminOrderStatus; total: number; sellers: string; items: string }[];
+  totals: { listings: number; sold: number; salesCount: number; salesAmount: number; commission: number; payout: number; purchasesCount: number; purchasesAmount: number };
+}
+
+/** Нэг хэрэглэгчийн профайл, бараа, борлуулалт, худалдан авалт. Олдохгүй бол undefined */
+export async function getAdminUser(token: string, id: string): Promise<AdminUserDetail | undefined> {
+  type Raw = {
+    user: BackendUser;
+    products: (BackendProduct & { createdAt: string })[];
+    sales: { _id: string; code: string; createdAt: string; buyer: { name: string; phone: string }; items: string[]; status: SellerOrderStatus; subtotal: number; commission: number; payout: number }[];
+    purchases: { _id: string; code: string; createdAt: string; status: AdminOrderStatus; total: number; sellers: string[]; items: string[] }[];
+    totals: Record<string, number>;
+  };
+  let d: Raw;
+  try {
+    d = await apiFetch<Raw>(`/admin/user/${encodeURIComponent(id)}`, { token });
+  } catch (e) {
+    unstable_rethrow(e);
+    if (e instanceof ApiError && (e.statusCode === 404 || e.statusCode === 400)) return undefined;
+    throw e;
+  }
+  const n = (k: string) => d.totals[k] ?? 0;
+  return {
+    user: mapUser(d.user),
+    products: d.products.map((x, i) => {
+      const p = mapProduct(x, i);
+      return { id: p.id, number: p.number, name: p.name, slug: p.slug, price: p.price, status: p.status, image: p.images[0], createdAt: p.createdAt };
+    }),
+    sales: d.sales.map((s) => ({ ...s, id: s._id, items: s.items.join(", ") })),
+    purchases: d.purchases.map((o) => ({ ...o, id: o._id, sellers: o.sellers.join(", "), items: o.items.join(", ") })),
+    totals: {
+      listings: n("listings"),
+      sold: n("sold"),
+      salesCount: n("sales_count"),
+      salesAmount: n("sales_amount"),
+      commission: n("commission"),
+      payout: n("payout"),
+      purchasesCount: n("purchases_count"),
+      purchasesAmount: n("purchases_amount"),
+    },
+  };
+}
+
+/** Админы ангилал: нуусан нь орно, хадгалсан зургийн эх хаяг, бүх барааны тоо (ноорог, зарагдсан орно) */
+export interface AdminCategory extends Category {
+  id: string;
+  rawImage: string;
+  total: number;
+}
+
+export async function getAdminCategories(token: string): Promise<AdminCategory[]> {
+  const items = await apiFetch<BackendCategory[]>("/admin/category", { token });
+  return items.map((c) => ({ ...mapCategory(c), id: c._id, rawImage: c.image ?? "", total: c.total_count ?? 0 }));
 }

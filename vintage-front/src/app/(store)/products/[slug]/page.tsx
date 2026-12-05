@@ -8,9 +8,9 @@ import { Gallery } from "@/components/gallery";
 import { CardIcon, TruckIcon } from "@/components/icons";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { getProduct, getProducts } from "@/lib/api";
-import { formatMNT, initialsOf } from "@/lib/format";
+import { formatMNT, initialsOf, serialNo } from "@/lib/format";
 import { StarRating } from "@/components/star-rating";
-import { CATEGORY_NAMES, GRADE_NAMES } from "@/lib/i18n";
+import { productCategoryName, GRADE_NAMES } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
 
 type Params = Promise<{ slug: string }>;
@@ -43,7 +43,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         </Link>
         <span>/</span>
         <Link href={`/products?category=${p.category}`} className="text-muted">
-          {CATEGORY_NAMES[lang][p.category]}
+          {productCategoryName(p, lang)}
         </Link>
         <span>/</span>
         <span className="text-ink">{p.name.split(",")[0]}</span>
@@ -57,13 +57,18 @@ export default async function ProductPage({ params }: { params: Params }) {
         <section className="flex min-w-0 flex-[5_1_360px] flex-col gap-5.5">
           <div className="flex flex-col gap-2.5">
             <span className="eyebrow">
-              {CATEGORY_NAMES[lang][p.category]}
+              {productCategoryName(p, lang)}
             </span>
             <h1 className="text-[clamp(36px,4vw,50px)] leading-[1.05] font-bold tracking-tight">{p.name}</h1>
             <div className="flex flex-wrap items-baseline gap-3.5">
               <span className="text-[34px] font-semibold">{formatMNT(p.price)}</span>
               <span className="text-[13px] text-muted">{t.oneOfAKind}</span>
             </div>
+            {p.number && (
+              <span className="text-[13px] text-muted">
+                {t.productNo}: <span className="font-mono text-ink">{serialNo("B", p.number)}</span>
+              </span>
+            )}
           </div>
 
           <div className="flex flex-col gap-3.5 rounded-3xl bg-paper p-5">

@@ -15,6 +15,7 @@ export async function getToken(): Promise<string | undefined> {
 
 interface BackendMe {
   _id: string;
+  number?: number;
   full_name: string;
   phone: string;
   email?: string;
@@ -30,7 +31,7 @@ export async function getSession(): Promise<SessionUser | null> {
   if (!token) return null;
   try {
     const me = await apiFetch<BackendMe>("/user/info", { token });
-    return { id: me._id, name: me.full_name, phone: me.phone, email: me.email || undefined, role: me.role, city: me.city || undefined, district: me.district || undefined };
+    return { id: me._id, number: me.number, name: me.full_name, phone: me.phone, email: me.email || undefined, role: me.role, city: me.city || undefined, district: me.district || undefined };
   } catch {
     return null;
   }

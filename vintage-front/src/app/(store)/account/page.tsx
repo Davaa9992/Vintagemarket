@@ -5,7 +5,7 @@ import { BagIcon, HeartIcon, LockIcon, PlusIcon, SearchIcon, TruckIcon } from "@
 import { OrderCard } from "@/components/order-card";
 import { getMyOrders, hasBackend } from "@/lib/api";
 import { logoutAction } from "@/lib/actions";
-import { initialsOf } from "@/lib/format";
+import { initialsOf, serialNo } from "@/lib/format";
 import { getDict } from "@/lib/lang";
 import { getSession, getToken } from "@/lib/session";
 
@@ -34,7 +34,15 @@ export default async function AccountPage() {
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="text-[13px] text-muted">{t.hello},</span>
           <h1 className="text-[clamp(24px,3.4vw,32px)] leading-tight font-bold tracking-tight break-words">{user.name}</h1>
-          <span className="text-sm text-muted">{user.phone}</span>
+          <span className="text-sm text-muted">
+            {user.phone}
+            {user.number && (
+              <>
+                {" · "}
+                {t.userNo} <strong className="font-mono font-semibold text-ink">{serialNo("U", user.number)}</strong>
+              </>
+            )}
+          </span>
           {user.email && <span className="text-sm break-all text-muted">{user.email}</span>}
         </div>
         <form action={logoutAction}>

@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ApiError, apiFetch, hasBackend } from "./api";
 import { getToken, TOKEN_COOKIE } from "./session";
-import { CATEGORY_SLUGS, type OrderInput } from "./types";
+import type { OrderInput } from "./types";
 
 export interface FormState {
   error?: string;
@@ -174,13 +174,13 @@ export async function uploadPhotoAction(form: FormData): Promise<{ url?: string;
 
 /** Формоос backend-ийн барааны бие үүсгэнэ (шинэ зургийг хуулна, хуучныг "keep"-ээр үлдээнэ) */
 async function listingBody(token: string, form: FormData): Promise<{ body?: Record<string, unknown>; error?: string }> {
-  const category = String(form.get("category"));
-  if (!(CATEGORY_SLUGS as readonly string[]).includes(category)) {
-    return { error: "Ангилал сонгоно уу" };
-  }
+  const category = String(form.get("category") ?? "");
+  if (!category) return { error: "Ангилал сонгоно уу" };
+  // /category нь зөвхөн харагдах ангиллыг буцаана
   const categories = await apiFetch<{ _id: string; slug: string }[]>("/category");
   const category_id = categories.find((c) => c.slug === category)?._id;
-  if (!category_id) return { error: "Ангилал олдсонгүй" };
+  // Засварт: одоогийн ангилал нь нуугдсан бол хэвээр үлдээнэ (category_id илгээхгүй)
+  if (!category_id && category !== String(form.get("initial_category") ?? "")) return { error: "Ангилал олдсонгүй" };
 
   const keep = form.getAll("keep").map(String).filter(Boolean);
   const files = form.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
@@ -330,6 +330,72 @@ export async function adminProductPublishAction(id: string, published: string): 
   const res = await adminPatch(`/admin/product/${encodeURIComponent(id)}`, { published: published === "1" ? 1 : 0 });
   if (res.ok) revalidatePath("/products", "layout");
   return res;
+}
+
+// ---- Админ: ангилал ----
+
+/** Ангилал толгойн цэс, нүүр, шүүлтүүр, бараа нэмэх формд харагддаг тул бүх хуудсыг шинэчилнэ */
+async function adminCategoryCall(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<FormState> {
+  const token = await getToken();
+  if (!token) return { error: "Нэвтэрнэ үү" };
+  try {
+    await apiFetch(path, { method, token, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch (e) {
+    return { error: message(e) };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Нэмэх (id хоосон) эсвэл засах форм */
+export async function adminCategorySaveAction(_: FormState, form: FormData): Promise<FormState> {
+  const id = String(form.get("id") ?? "");
+  const text = (k: string) => String(form.get(k) ?? "").trim();
+  const name = text("name");
+  if (!name) return { error: "Монгол нэр оруулна уу" };
+  const position = parseInt(text("position"), 10);
+  const body: Record<string, unknown> = {
+    name,
+    name_en: text("name_en"),
+    image: text("image"),
+    visible: form.get("visible") === "on",
+    ...(Number.isFinite(position) ? { position } : {}),
+  };
+  if (!id) {
+    const slug = text("slug");
+    if (slug) body.slug = slug;
+    else if (!body.name_en) return { error: "Англи нэр эсвэл хаяг (slug)-ийг латинаар оруулна уу" };
+    return adminCategoryCall("/admin/category", "POST", body);
+  }
+  if (!/^[0-9a-f]{24}$/i.test(id)) return { error: "Ангилал олдсонгүй" };
+  return adminCategoryCall(`/admin/category/${id}`, "PATCH", body);
+}
+
+export async function adminCategoryVisibleAction(id: string, visible: string): Promise<FormState> {
+  return adminCategoryCall(`/admin/category/${encodeURIComponent(id)}`, "PATCH", { visible: visible === "1" });
+}
+
+export async function adminCategoryDeleteAction(id: string): Promise<FormState> {
+  return adminCategoryCall(`/admin/category/${encodeURIComponent(id)}`, "DELETE");
+}
+
+/** Ангиллын зураг: эх зургийг (цагаан дэвсгэргүй) хадгална */
+export async function adminCategoryImageAction(form: FormData): Promise<{ url?: string; error?: string }> {
+  const token = await getToken();
+  if (!token) return { error: "Нэвтэрнэ үү" };
+  const file = form.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { error: "Зураг алга" };
+  try {
+    const data = await apiFetch<{ url: string; original_url?: string }>(`/admin/upload/image?name=${encodeURIComponent(file.name || "category.jpg")}`, {
+      method: "POST",
+      token,
+      headers: { "Content-Type": file.type || "application/octet-stream" },
+      body: await file.arrayBuffer(),
+    });
+    return { url: data.original_url ?? data.url };
+  } catch (e) {
+    return { error: message(e) };
+  }
 }
 
 export async function adminUserBlockAction(id: string, blocked: string): Promise<FormState> {

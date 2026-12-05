@@ -59,7 +59,7 @@ export const getMyProduct = async (req: Request, res: Response): Promise<void> =
 export const createMyProduct = async (req: Request, res: Response): Promise<void> => {
     try {
         const data = readBody(req.body)
-        if (!(await CategoryService.exists(data.category_id))) {
+        if (!(await CategoryService.isVisible(data.category_id))) {
             res.badRequest(new Error('Ангилал олдсонгүй'))
             return
         }
@@ -77,7 +77,8 @@ export const updateMyProduct = async (req: Request, res: Response): Promise<void
             return
         }
         const data = readBody(req.body)
-        if (data.category_id && !(await CategoryService.exists(data.category_id))) {
+        // Нуусан ангилал руу шилжүүлэхгүй (одоогийн ангилал нь нуугдсан бол category_id илгээхгүй)
+        if (data.category_id && !(await CategoryService.isVisible(data.category_id))) {
             res.badRequest(new Error('Ангилал олдсонгүй'))
             return
         }

@@ -1,8 +1,8 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { CATEGORY_NAMES, GRADE_NAMES } from "@/lib/i18n";
-import { VISIBLE_CATEGORY_SLUGS, type CategorySlug } from "@/lib/types";
+import { categoryLabel, GRADE_NAMES } from "@/lib/i18n";
+import type { Category } from "@/lib/types";
 import { formatMNT } from "@/lib/format";
 import { CloseIcon, SearchIcon } from "./icons";
 import { useLang } from "./lang-provider";
@@ -32,7 +32,7 @@ function useParams() {
   return { sp, get, push, toggle };
 }
 
-export function ProductFilters({ counts }: { counts: Record<CategorySlug, number> }) {
+export function ProductFilters({ categories, counts }: { categories: Category[]; counts: Record<string, number> }) {
   const { lang, t } = useLang();
   const { sp, get, push, toggle } = useParams();
   const [open, setOpen] = useState(false);
@@ -77,11 +77,11 @@ export function ProductFilters({ counts }: { counts: Record<CategorySlug, number
       <div className={open ? "block" : "hidden md:block"}>
         <fieldset className={fs}>
           <legend className={legend}>{t.categories}</legend>
-          {VISIBLE_CATEGORY_SLUGS.map((c) => (
-            <label key={c} className={ck}>
-              <input type="checkbox" className={box} checked={cats.includes(c)} onChange={() => toggle("category", c)} />
-              <span className="flex-1">{CATEGORY_NAMES[lang][c]}</span>
-              <span className="text-[13px] text-faint">{counts[c]}</span>
+          {categories.map((c) => (
+            <label key={c.slug} className={ck}>
+              <input type="checkbox" className={box} checked={cats.includes(c.slug)} onChange={() => toggle("category", c.slug)} />
+              <span className="flex-1">{categoryLabel(c, lang)}</span>
+              <span className="text-[13px] text-faint">{counts[c.slug] ?? 0}</span>
             </label>
           ))}
         </fieldset>
@@ -119,13 +119,13 @@ export function ProductFilters({ counts }: { counts: Record<CategorySlug, number
   );
 }
 
-export function ActiveChips() {
+export function ActiveChips({ categories }: { categories: Category[] }) {
   const { lang, t } = useLang();
   const { sp, get, push, toggle } = useParams();
   const chips: { label: string; remove: () => void }[] = [
-    ...get("category")
-      .filter((c): c is CategorySlug => (VISIBLE_CATEGORY_SLUGS as readonly string[]).includes(c))
-      .map((c) => ({ label: CATEGORY_NAMES[lang][c], remove: () => toggle("category", c) })),
+    ...categories
+      .filter((c) => get("category").includes(c.slug))
+      .map((c) => ({ label: categoryLabel(c, lang), remove: () => toggle("category", c.slug) })),
     ...get("grade")
       .filter((g): g is (typeof GRADES)[number] => (GRADES as readonly string[]).includes(g))
       .map((g) => ({ label: `${GRADE_STARS[g]}★ · ${GRADE_NAMES[lang][g].short}`, remove: () => toggle("grade", g) })),

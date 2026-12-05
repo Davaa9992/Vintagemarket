@@ -1,4 +1,5 @@
 import mongoose, { Schema } from 'mongoose'
+import { nextNumber } from './counter.model'
 import { IProduct, PRODUCT_DECADES, PRODUCT_GRADES, PRODUCT_STATUSES } from '@root/interfaces'
 
 const measurementSchema = new Schema(
@@ -12,6 +13,7 @@ const measurementSchema = new Schema(
 const schema = new Schema<IProduct>(
     {
         seller_id: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+        number: { type: Number },
         seller_name: { type: String, required: true, trim: true },
         city: { type: String, trim: true },
         district: { type: String, trim: true },
@@ -42,5 +44,10 @@ schema.index({ category_id: 1, published: 1, createdAt: -1 })
 schema.index({ seller_id: 1, createdAt: -1 })
 schema.index({ status: 1 })
 schema.index({ grade: 1, decade: 1 })
+schema.index({ number: 1 }, { unique: true, partialFilterExpression: { number: { $type: 'number' } } })
+
+schema.pre('save', async function () {
+    if (this.isNew && !this.number) this.number = await nextNumber('product')
+})
 
 export default mongoose.primary.model<IProduct>('Product', schema, 'products')

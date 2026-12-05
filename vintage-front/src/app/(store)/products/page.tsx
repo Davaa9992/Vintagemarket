@@ -3,10 +3,10 @@ import Link from "next/link";
 import { ProductFilters, ActiveChips, SearchBox, SortSelect } from "@/components/product-filters";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { SavedOnly } from "@/components/saved-only";
-import { getProducts } from "@/lib/api";
-import { CATEGORY_NAMES } from "@/lib/i18n";
+import { getCategories, getProducts } from "@/lib/api";
+import { categoryLabel } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
-import { CATEGORY_SLUGS, VISIBLE_CATEGORY_SLUGS, type CategorySlug, type Grade, type ProductQuery } from "@/lib/types";
+import type { Grade, ProductQuery } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Бараа" };
 
@@ -25,9 +25,10 @@ const num = (v: string | string[] | undefined) => {
 
 export default async function ProductsPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const { lang, t } = await getDict();
+  const [{ lang, t }, categories] = await Promise.all([getDict(), getCategories()]);
+  // Зөвхөн харагдах ангиллаар шүүнэ (нуусан нь үл тоогдоно)
   const query: ProductQuery = {
-    categories: list(sp.category).filter((c): c is CategorySlug => (VISIBLE_CATEGORY_SLUGS as readonly string[]).includes(c)),
+    categories: list(sp.category).filter((c) => categories.some((x) => x.slug === c)),
     grades: list(sp.grade).filter((g): g is Grade => ["A", "B", "C", "D"].includes(g)),
     minPrice: num(sp.min),
     maxPrice: num(sp.max),
@@ -36,9 +37,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
   };
   const savedOnly = sp.saved === "1";
   const [products, all] = await Promise.all([getProducts(query), getProducts()]);
-  const counts = Object.fromEntries(CATEGORY_SLUGS.map((c) => [c, all.filter((p) => p.category === c).length])) as Record<CategorySlug, number>;
-  const title =
-    savedOnly ? t.favorites : query.categories?.length === 1 ? CATEGORY_NAMES[lang][query.categories[0]] : t.allProducts;
+  const counts = Object.fromEntries(categories.map((c) => [c.slug, all.filter((p) => p.category === c.slug).length]));
+  const one = query.categories?.length === 1 ? categories.find((c) => c.slug === query.categories?.[0]) : undefined;
+  const title = savedOnly ? t.favorites : one ? categoryLabel(one, lang) : t.allProducts;
 
   const cards = products.map((p, i) => ({
     id: p.id,
@@ -70,9 +71,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
       </div>
 
       <div className="flex flex-wrap items-start gap-x-12 gap-y-6">
-        <ProductFilters counts={counts} />
+        <ProductFilters categories={categories} counts={counts} />
         <section aria-label={t.items} className="min-w-0 flex-[999_1_560px]">
-          <ActiveChips />
+          <ActiveChips categories={categories} />
           {products.length === 0 ? (
             <EmptyState title={t.noResults} hint={t.noResultsHint} cta={t.clearFilters} />
           ) : savedOnly ? (

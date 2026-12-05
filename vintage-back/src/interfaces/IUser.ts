@@ -7,6 +7,8 @@ export type UserRole = (typeof USER_ROLES)[number]
 export interface IUser extends Document {
     /** Утас үндсэн нэвтрэх нэр (8 оронтой), имэйл сонголтоор */
     phone: string
+    /** Давтагдахгүй дараалсан дугаар (U-000123 гэж харуулна) */
+    number?: number
     email?: string
     pass_hash?: string
     full_name: string

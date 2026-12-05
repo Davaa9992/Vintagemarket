@@ -2,13 +2,28 @@ import { Request, Response } from 'express'
 import { Types } from 'mongoose'
 import logger from '@root/loaders/logger'
 import { USER_ROLES } from '@root/interfaces'
-import { UserService } from '@root/services'
+import { AdminUserService, UserService } from '@root/services'
 
 export const getUsers = async (req: Request, res: Response): Promise<void> => {
     try {
         const { search, role } = req.query as { search?: string; role?: string }
         const { items, pagination } = await UserService.getUsers(req.pagination, search?.trim(), role)
         res.respondWithData(items, pagination)
+    } catch (error) {
+        logger.error(error)
+        res.internalError(error as Error)
+    }
+}
+
+/** Нэг хэрэглэгчийн профайл, бараа, борлуулалт, худалдан авалт, нийт дүн */
+export const getUser = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const detail = await AdminUserService.getUserDetail(new Types.ObjectId(req.params.id))
+        if (!detail) {
+            res.documentNotFound()
+            return
+        }
+        res.respondWithData(detail)
     } catch (error) {
         logger.error(error)
         res.internalError(error as Error)

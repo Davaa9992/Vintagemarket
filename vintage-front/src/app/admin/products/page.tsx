@@ -5,8 +5,8 @@ import { ProductArt } from "@/components/product-art";
 import { adminProductPublishAction } from "@/lib/actions";
 import { getAdminContext } from "@/lib/admin";
 import { getAdminProducts } from "@/lib/api";
-import { formatMNT } from "@/lib/format";
-import { CATEGORY_NAMES } from "@/lib/i18n";
+import { formatMNT, serialNo } from "@/lib/format";
+import { productCategoryName } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
 
 type Search = Promise<{ q?: string }>;
@@ -49,12 +49,15 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
                 <td className="px-4 py-3">
                   <span className="flex items-center gap-3.5">
                     <ProductArt src={p.image} tone={p.tone} className="w-12 flex-none" sizes="48px" />
-                    <Link href={`/products/${p.slug}`} className="font-semibold">
-                      {p.name}
-                    </Link>
+                    <span className="flex flex-col">
+                      <Link href={`/products/${p.slug}`} className="font-semibold">
+                        {p.name}
+                      </Link>
+                      {p.number && <span className="font-mono text-xs text-muted">{serialNo("B", p.number)}</span>}
+                    </span>
                   </span>
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap">{CATEGORY_NAMES[lang][p.category]}</td>
+                <td className="px-4 py-3 whitespace-nowrap">{productCategoryName(p, lang)}</td>
                 <td className="px-4 py-3 whitespace-nowrap">{p.seller}</td>
                 <td className="px-4 py-3 text-muted">{p.city}</td>
                 <td className="px-4 py-3 font-bold whitespace-nowrap">{formatMNT(p.price)}</td>

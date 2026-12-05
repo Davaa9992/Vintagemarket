@@ -3,9 +3,9 @@ import { ProductArt } from "@/components/product-art";
 import { DeleteListing } from "@/components/seller/delete-listing";
 import { OrdersTable } from "@/components/seller/orders-table";
 import { getProducts, getSellerOrders, getSellerProducts, getSellerSummary } from "@/lib/api";
-import { COMMISSION, formatMNT } from "@/lib/format";
+import { COMMISSION, formatMNT, serialNo } from "@/lib/format";
 import { StarRating } from "@/components/star-rating";
-import { CATEGORY_NAMES, GRADE_NAMES } from "@/lib/i18n";
+import { productCategoryName, GRADE_NAMES } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
 import { SELLER_ORDERS } from "@/lib/mock-data";
 import { DEMO_SELLER } from "@/lib/session";
@@ -123,12 +123,15 @@ export default async function SellerProducts({ searchParams }: { searchParams: S
                     <td className="px-4 py-3">
                       <span className="flex items-center gap-3.5">
                         <ProductArt src={p.images[0]} tone={p.tone} className="w-12 flex-none" sizes="48px" />
-                        <Link href={`/products/${p.slug}`} className="font-semibold">
-                          {p.name}
-                        </Link>
+                        <span className="flex flex-col">
+                          <Link href={`/products/${p.slug}`} className="font-semibold">
+                            {p.name}
+                          </Link>
+                          {p.number && <span className="font-mono text-xs text-muted">{serialNo("B", p.number)}</span>}
+                        </span>
                       </span>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">{CATEGORY_NAMES[lang][p.category]}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">{productCategoryName(p, lang)}</td>
                     <td className="px-4 py-3">
                       <StarRating grade={p.grade} label={t.condition} word={GRADE_NAMES[lang][p.grade].short} size={13} />
                     </td>

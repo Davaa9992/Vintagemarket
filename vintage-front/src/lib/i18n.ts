@@ -1,4 +1,4 @@
-import type { CategorySlug, Decade, Grade } from "./types";
+import type { Category, CategorySlug, Decade, Grade, Product } from "./types";
 
 export type Lang = "mn" | "en";
 export const LANG_COOKIE = "vm_lang";
@@ -255,14 +255,47 @@ const mn = {
   commissionEarned: "Нийт шимтгэл",
   allOrders: "Бүх захиалга",
   productsAdmin: "Бараа",
+  userNo: "Хэрэглэгчийн дугаар",
+  productNo: "Барааны дугаар",
+  userListings: "Бараа",
+  userSales: "Борлуулалт",
+  userPurchases: "Худалдан авалт",
+  salesTotal: "Борлуулалтын дүн",
+  purchasesTotal: "Худалдан авалтын дүн",
+  noSales: "Борлуулалт алга.",
+  noPurchases: "Худалдан авалт алга.",
+  lastLogin: "Сүүлд нэвтэрсэн",
+  backToUsers: "Хэрэглэгчид",
+  countedNote: "Цуцлагдсан захиалга дүнд орохгүй.",
   usersAdmin: "Хэрэглэгчид",
-  searchProducts: "Барааны нэр",
+  categoriesAdmin: "Ангилал",
+  catAdd: "Ангилал нэмэх",
+  catEditTitle: "Ангилал засах",
+  catNameMn: "Монгол нэр",
+  catNameEn: "Англи нэр",
+  catSlug: "Хаяг (slug)",
+  catSlugHint: "Латин үсэг. Хоосон бол англи нэрээс үүснэ. Дараа нь солихгүй.",
+  catImage: "Зураг",
+  catImageHint: "Нүүр хуудасны ангиллын хэсэгт харагдана. Хоосон бол жишээ зураг.",
+  catOrder: "Дараалал",
+  catVisible: "Сайтад харуулах",
+  catShown: "Харагдана",
+  catHidden: "Нуусан",
+  catCount: "Бараа",
+  catCountNote: "Нийтэд / нийт (ноорог, зарагдсан орно)",
+  catDelete: "Устгах",
+  catDeleteConfirm: "ангиллыг устгах уу? Буцаах боломжгүй.",
+  catDeleteBlocked: "Бараатай ангиллыг устгахгүй. Нууж болно.",
+  catSaved: "Хадгаллаа.",
+  catNone: "Ангилал алга.",
+  catHiddenNote: "Нуусан ангилал болон түүний бараа толгойн цэс, нүүр, шүүлтүүр, бараа нэмэх формд гарахгүй; барааны шууд холбоос 404 болно. Бараа өгөгдлийн санд хэвээр.",
+  searchProducts: "Барааны нэр, дугаар (B-000045)",
   location: "Байршил",
   prodPublished: "Нийтэд харагдана",
   prodHidden: "Нуусан",
   allStatuses: "Бүх төлөв",
   searchOrders: "Дугаар, нэр, утас",
-  searchUsers: "Нэр, утас",
+  searchUsers: "Нэр, утас, дугаар (U-000123)",
   customer: "Захиалагч",
   role: "Эрх",
   joined: "Бүртгүүлсэн",
@@ -525,14 +558,47 @@ const en: Dict = {
   commissionEarned: "Total commission",
   allOrders: "All orders",
   productsAdmin: "Items",
+  userNo: "User no.",
+  productNo: "Item no.",
+  userListings: "Items",
+  userSales: "Sales",
+  userPurchases: "Purchases",
+  salesTotal: "Sales amount",
+  purchasesTotal: "Purchases amount",
+  noSales: "No sales.",
+  noPurchases: "No purchases.",
+  lastLogin: "Last login",
+  backToUsers: "Users",
+  countedNote: "Cancelled orders are not counted.",
   usersAdmin: "Users",
-  searchProducts: "Item name",
+  categoriesAdmin: "Categories",
+  catAdd: "Add category",
+  catEditTitle: "Edit category",
+  catNameMn: "Mongolian name",
+  catNameEn: "English name",
+  catSlug: "URL slug",
+  catSlugHint: "Latin letters. Empty = made from the English name. Cannot be changed later.",
+  catImage: "Image",
+  catImageHint: "Shown in the home page categories. Empty = a sample image.",
+  catOrder: "Order",
+  catVisible: "Show on site",
+  catShown: "Visible",
+  catHidden: "Hidden",
+  catCount: "Items",
+  catCountNote: "Public / total (drafts and sold included)",
+  catDelete: "Delete",
+  catDeleteConfirm: "— delete this category? This cannot be undone.",
+  catDeleteBlocked: "Categories with items cannot be deleted. Hide them instead.",
+  catSaved: "Saved.",
+  catNone: "No categories.",
+  catHiddenNote: "Hidden categories and their items are left out of the header, home page, filters and the add-item form; direct item links return 404. Items stay in the database.",
+  searchProducts: "Item name or no. (B-000045)",
   location: "Location",
   prodPublished: "Visible",
   prodHidden: "Hidden",
   allStatuses: "All statuses",
   searchOrders: "Number, name, phone",
-  searchUsers: "Name, phone",
+  searchUsers: "Name, phone or no. (U-000123)",
   customer: "Customer",
   role: "Role",
   joined: "Joined",
@@ -570,6 +636,17 @@ export const CATEGORY_NAMES: Record<Lang, Record<CategorySlug, string>> = {
     toys: "Toys & Memorabilia",
   },
 };
+
+/** Ангиллын нэр: өгөгдлийн сангийн нэр, эс бөгөөс жишээ нэр, эс бөгөөс slug */
+export function categoryLabel(c: Pick<Category, "slug" | "name" | "nameEn">, lang: Lang): string {
+  return (lang === "en" ? c.nameEn || c.name : c.name) || CATEGORY_NAMES[lang][c.slug] || c.slug;
+}
+
+/** Барааны ангиллын нэр (backend-ээс ирсэн нэрийг түрүүлж) */
+export function productCategoryName(p: Pick<Product, "category" | "categoryName">, lang: Lang): string {
+  const n = p.categoryName;
+  return (n && (lang === "en" ? n.en || n.mn : n.mn)) || CATEGORY_NAMES[lang][p.category] || p.category;
+}
 
 export const GRADE_NAMES: Record<Lang, Record<Grade, { short: string; long: string; desc: string }>> = {
   mn: {

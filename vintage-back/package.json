@@ -16,6 +16,8 @@
         "lint:fix": "eslint --fix \"src/**/*.ts\" \"tests/**/*.ts\"",
         "seed": "ts-node -r tsconfig-paths/register src/scripts/seed.ts",
         "migrate:no-shops": "ts-node -r tsconfig-paths/register src/scripts/migrate-no-shops.ts",
+        "migrate:categories": "ts-node -r tsconfig-paths/register src/scripts/category-visibility.ts",
+        "migrate:numbers": "ts-node -r tsconfig-paths/register src/scripts/assign-numbers.ts",
         "seed:prod": "node dist/src/scripts/seed.js"
     },
     "_moduleAliases": {

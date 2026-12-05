@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatMNT } from "@/lib/format";
-import { CATEGORY_NAMES, GRADE_NAMES, type Dict, type Lang } from "@/lib/i18n";
+import { productCategoryName, GRADE_NAMES, type Dict, type Lang } from "@/lib/i18n";
 import type { Product } from "@/lib/types";
 import { FavButton } from "./fav-button";
 import { StarRating } from "./star-rating";
@@ -45,7 +45,7 @@ export function ProductCard({
         {!sold && <FavButton id={p.id} label={t.save} round className="absolute top-2 right-2" />}
       </div>
       <div className="flex flex-col gap-1">
-        {showCategory && <span className="text-[11px] font-medium tracking-[0.06em] text-muted uppercase">{CATEGORY_NAMES[lang][p.category]}</span>}
+        {showCategory && <span className="text-[11px] font-medium tracking-[0.06em] text-muted uppercase">{productCategoryName(p, lang)}</span>}
         <Link href={`/products/${p.slug}`} className="text-[15px] leading-snug font-normal hover:underline">
           {p.name}
         </Link>

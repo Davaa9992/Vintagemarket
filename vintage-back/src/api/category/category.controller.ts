@@ -2,10 +2,12 @@ import { Request, Response } from 'express'
 import { Types } from 'mongoose'
 import logger from '@root/loaders/logger'
 import { CategoryService } from '@root/services'
+import { CategoryInput } from '@root/services/category.service'
 import { FormatHelpers } from '@root/utils'
 
 const cleanName = (v: unknown): string => String(v ?? '').trim().replace(/\s+/g, ' ')
 
+/** Нийтэд: зөвхөн харагдах ангиллууд */
 export const getCategories = async (_req: Request, res: Response): Promise<void> => {
     try {
         res.respondWithData(await CategoryService.getCategories())
@@ -15,37 +17,56 @@ export const getCategories = async (_req: Request, res: Response): Promise<void>
     }
 }
 
-/** { name, slug? } */
-export const createCategory = async (req: Request, res: Response): Promise<void> => {
+/** Админд: нуусан ангилал болон бүх барааны тоо */
+export const getAllCategories = async (_req: Request, res: Response): Promise<void> => {
     try {
-        const name = cleanName(req.body.name)
-        const slug = FormatHelpers.slugify(req.body.slug || name)
-        if (!slug) {
-            res.badRequest(new Error('slug буруу байна'))
-            return
-        }
-        if (await CategoryService.findBySlug(slug)) {
-            res.badRequest(new Error(`"${slug}" ангилал аль хэдийн байна`))
-            return
-        }
-        res.respondWithData(await CategoryService.createCategory({ name, slug }))
+        res.respondWithData(await CategoryService.getCategories(true))
     } catch (error) {
         logger.error(error)
         res.internalError(error as Error)
     }
 }
 
-/** { name?, slug?, position? } */
+/** Биеэс зөвхөн өгсөн талбарууд (categoryMiddleware шалгасан) */
+const readInput = (body: Record<string, unknown>): CategoryInput => {
+    const data: CategoryInput = {}
+    if (body.name !== undefined) data.name = cleanName(body.name)
+    if (body.name_en !== undefined) data.name_en = cleanName(body.name_en)
+    if (body.image !== undefined) data.image = String(body.image ?? '').trim()
+    if (body.position !== undefined) data.position = Number(body.position)
+    if (body.visible !== undefined) data.visible = body.visible === true
+    return data
+}
+
+/** { name, name_en?, slug?, image?, position?, visible? } */
+export const createCategory = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const data = readInput(req.body)
+        const slug = FormatHelpers.slugify(String(req.body.slug || req.body.name_en || data.name))
+        if (!slug) {
+            res.badRequest(new Error('Хаяг (slug) буруу байна'))
+            return
+        }
+        if (await CategoryService.findBySlug(slug)) {
+            res.badRequest(new Error(`"${slug}" хаягтай ангилал аль хэдийн байна`))
+            return
+        }
+        res.respondWithData(await CategoryService.createCategory({ ...data, name: data.name, slug }))
+    } catch (error) {
+        logger.error(error)
+        res.internalError(error as Error)
+    }
+}
+
+/** { name?, name_en?, slug?, image?, position?, visible? } */
 export const updateCategory = async (req: Request, res: Response): Promise<void> => {
     try {
         const id = new Types.ObjectId(req.params.id)
-        const update: { name?: string; slug?: string; position?: number } = {}
-        if (req.body.name !== undefined) update.name = cleanName(req.body.name)
-        if (req.body.position !== undefined) update.position = req.body.position
+        const update = readInput(req.body)
         if (req.body.slug !== undefined) {
             update.slug = FormatHelpers.slugify(String(req.body.slug))
             if (!update.slug || (await CategoryService.findBySlug(update.slug, id))) {
-                res.badRequest(new Error('slug буруу эсвэл давхцаж байна'))
+                res.badRequest(new Error('Хаяг (slug) буруу эсвэл давхцаж байна'))
                 return
             }
         }

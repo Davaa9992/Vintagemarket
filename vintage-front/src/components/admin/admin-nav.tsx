@@ -10,11 +10,12 @@ export function AdminNav() {
     { href: "/admin", label: t.allOrders },
     { href: "/admin/products", label: t.productsAdmin },
     { href: "/admin/users", label: t.usersAdmin },
+    { href: "/admin/categories", label: t.categoriesAdmin },
   ];
   return (
     <nav aria-label={t.adminArea} className="no-scrollbar mb-8 flex gap-2 overflow-x-auto">
       {items.map((i) => {
-        const on = path === i.href;
+        const on = i.href === "/admin" ? path === i.href : path.startsWith(i.href);
         return (
           <Link
             key={i.href}

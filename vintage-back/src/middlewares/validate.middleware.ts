@@ -87,8 +87,24 @@ const categoryMiddleware = (req: Request, res: Response, next: NextFunction): vo
         res.badRequest(new Error('Ангиллын нэр оруулна уу (60 тэмдэгт хүртэл)'))
         return
     }
-    if (data.position !== undefined && !Number.isInteger(data.position)) {
-        res.badRequest(new Error('position нь бүхэл тоо байна'))
+    if (data.name_en !== undefined && (typeof data.name_en !== 'string' || data.name_en.length > 60)) {
+        res.badRequest(new Error('Англи нэр 60 тэмдэгт хүртэл'))
+        return
+    }
+    if (data.slug !== undefined && (typeof data.slug !== 'string' || data.slug.length > 60)) {
+        res.badRequest(new Error('Хаяг (slug) 60 тэмдэгт хүртэл'))
+        return
+    }
+    if (data.position !== undefined && !(Number.isInteger(data.position) && data.position >= 0 && data.position <= 9999)) {
+        res.badRequest(new Error('Дараалал 0-9999 бүхэл тоо байна'))
+        return
+    }
+    if (data.visible !== undefined && typeof data.visible !== 'boolean') {
+        res.badRequest(new Error('visible нь true эсвэл false байна'))
+        return
+    }
+    if (data.image !== undefined && data.image !== '' && !FormatHelpers.isUrl(data.image)) {
+        res.badRequest(new Error('Зургийн хаяг буруу байна'))
         return
     }
     next()

@@ -2,6 +2,7 @@ import { FilterQuery, HydratedDocument, Types } from 'mongoose'
 import { User } from '@root/models'
 import { IUser, IUserCreate, IUserMethods, IPagination, UserRole } from '@root/interfaces'
 import { FormatHelpers } from '@root/utils'
+import { parseSerial } from '@root/utils/serialNo'
 
 const MAX_FAILED_LOGINS = 5
 
@@ -36,8 +37,8 @@ const registerSuccessfulLogin = async (id: Types.ObjectId): Promise<void> => {
 const getMe = async (id: Types.ObjectId) => {
     const user = await User.findById(id).lean()
     if (!user) return null
-    const { _id, email, full_name, phone, city, district, role, createdAt } = user
-    return { _id, email, full_name, phone, city, district, role, createdAt }
+    const { _id, number, email, full_name, phone, city, district, role, createdAt } = user
+    return { _id, number, email, full_name, phone, city, district, role, createdAt }
 }
 
 const updateProfile = async (
@@ -58,7 +59,8 @@ const getUsers = async (pagination: IPagination, search?: string, role?: string)
     const filter: FilterQuery<IUser> = {}
     if (search) {
         const re = new RegExp(FormatHelpers.escapeRegex(search), 'i')
-        filter.$or = [{ email: re }, { full_name: re }, { phone: re }]
+        const no = parseSerial(search, 'U')
+        filter.$or = [{ email: re }, { full_name: re }, { phone: re }, ...(no ? [{ number: no }] : [])]
     }
     if (role) filter.role = role
     const [items, total] = await Promise.all([
