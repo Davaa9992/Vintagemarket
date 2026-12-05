@@ -34,11 +34,6 @@ function slugify(value: string): string {
         .replace(/^-+|-+$/g, '')
 }
 
-/** Нэр оруулаагүй үед дэлгүүрийн нэр: хэрэглэгчийн нэр (60 тэмдэгт хүртэл) */
-function shopNameFromUser(fullName?: string): string {
-    return String(fullName ?? '').trim().replace(/\s+/g, ' ').slice(0, 60) || 'Миний дэлгүүр'
-}
-
 /** Захиалгын дугаар: V + 8 тэмдэгт (жишээ: V8F3A1C9B) */
 function orderCode(): string {
     return 'V' + crypto.randomBytes(4).toString('hex').toUpperCase()
@@ -52,4 +47,4 @@ function pick<T extends object, K extends keyof T>(obj: T, keys: K[]): Pick<T, K
     return out
 }
 
-export default { isObjectId, toObjectId, escapeRegex, isUrl, slugify, shopNameFromUser, orderCode, pick }
+export default { isObjectId, toObjectId, escapeRegex, isUrl, slugify, orderCode, pick }

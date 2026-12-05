@@ -15,6 +15,7 @@
         "lint": "eslint \"src/**/*.ts\"",
         "lint:fix": "eslint --fix \"src/**/*.ts\" \"tests/**/*.ts\"",
         "seed": "ts-node -r tsconfig-paths/register src/scripts/seed.ts",
+        "migrate:no-shops": "ts-node -r tsconfig-paths/register src/scripts/migrate-no-shops.ts",
         "seed:prod": "node dist/src/scripts/seed.js"
     },
     "_moduleAliases": {
@@ -35,6 +36,8 @@
         "module-alias": "^2.2.3",
         "mongoose": "^8.8.0",
         "morgan": "^1.10.0",
+        "onnxruntime-node": "1.30.0",
+        "sharp": "0.35.6",
         "winston": "^3.15.0"
     },
     "devDependencies": {

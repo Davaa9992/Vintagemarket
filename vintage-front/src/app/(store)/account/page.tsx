@@ -1,24 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BagIcon, HeartIcon, SearchIcon, TruckIcon } from "@/components/icons";
+import { BagIcon, HeartIcon, LockIcon, PlusIcon, SearchIcon, TruckIcon } from "@/components/icons";
 import { OrderCard } from "@/components/order-card";
 import { getMyOrders, hasBackend } from "@/lib/api";
 import { logoutAction } from "@/lib/actions";
+import { initialsOf } from "@/lib/format";
 import { getDict } from "@/lib/lang";
 import { getSession, getToken } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Миний бүртгэл" };
 
-/** "Бат Дорж" → "БД" */
-function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return (parts.length > 1 ? parts[0][0] + parts[1][0] : (parts[0] ?? "?").slice(0, 2)).toUpperCase();
-}
-
 export default async function AccountPage() {
   const { lang, t } = await getDict();
-  if (!hasBackend) redirect("/seller");
+  if (!hasBackend) redirect("/seller/products");
   const [user, token] = await Promise.all([getSession(), getToken()]);
   if (!user || !token) redirect("/login?next=/account");
   const orders = await getMyOrders(token);
@@ -53,10 +48,22 @@ export default async function AccountPage() {
       <nav aria-label={t.quickLinks} className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-4">
         <a href="#orders" className={tile}>
           <span className={icon}>
-            <BagIcon size={18} />
+            <TruckIcon size={18} />
           </span>
           {t.myOrders}
         </a>
+        <Link href="/seller/products" className={tile}>
+          <span className={icon}>
+            <BagIcon size={18} />
+          </span>
+          {t.myListings}
+        </Link>
+        <Link href="/seller/products/new" className={tile}>
+          <span className={icon}>
+            <PlusIcon size={18} />
+          </span>
+          {t.becomeSeller}
+        </Link>
         <Link href="/products?saved=1" className={tile}>
           <span className={icon}>
             <HeartIcon size={18} />
@@ -65,38 +72,19 @@ export default async function AccountPage() {
         </Link>
         <Link href="/track" className={tile}>
           <span className={icon}>
-            <TruckIcon size={18} />
+            <SearchIcon size={18} />
           </span>
           {t.trackOrder}
         </Link>
-        {user.role === "admin" ? (
+        {user.role === "admin" && (
           <Link href="/admin" className={tile}>
             <span className={icon}>
-              <SearchIcon size={18} />
+              <LockIcon size={18} />
             </span>
             {t.adminArea}
           </Link>
-        ) : user.shop ? (
-          <Link href="/seller" className={tile}>
-            <span className={icon}>
-              <BagIcon size={18} />
-            </span>
-            {t.sellerDashboard}
-          </Link>
-        ) : (
-          <Link href="/seller" className={`${tile} font-medium text-muted`}>
-            <span className={icon}>
-              <BagIcon size={18} />
-            </span>
-            {t.openShop}
-          </Link>
         )}
       </nav>
-      {user.role === "admin" && user.shop && (
-        <Link href="/seller" className="-mt-4 self-start text-sm font-semibold text-accent-dark underline">
-          {t.sellerDashboard}
-        </Link>
-      )}
 
       {/* Захиалгууд */}
       <section id="orders" aria-labelledby="orders-title" className="flex scroll-mt-6 flex-col gap-4">

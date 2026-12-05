@@ -1,9 +1,10 @@
 "use client";
+import Link from "next/link";
 import { useState, useTransition } from "react";
-import { createListingAction, updateListingAction } from "@/lib/actions";
+import { createListingAction, updateListingAction, uploadPhotoAction } from "@/lib/actions";
 import { COMMISSION, formatMNT } from "@/lib/format";
 import { CATEGORY_NAMES, GRADE_NAMES } from "@/lib/i18n";
-import { VISIBLE_CATEGORY_SLUGS, type Grade, type Product } from "@/lib/types";
+import { VISIBLE_CATEGORY_SLUGS, type CategorySlug, type Grade, type Product } from "@/lib/types";
 import { CloseIcon, PlusIcon } from "../icons";
 import { useLang } from "../lang-provider";
 import { StarRating } from "../star-rating";
@@ -12,23 +13,33 @@ const MAX_PHOTOS = 8;
 const MAX_PHOTO_MB = 5;
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-/** Хэмжээний 3 үндсэн талбар. Бусад хэмжээ (жишээ нь "Ханцуйн урт") засахад хэвээр үлдэнэ */
-export const DIM_LABELS = { length: "Урт", width: "Өргөн", height: "Өндөр" } as const;
+/** Хэмжээ, материал асуух ангиллууд */
+const SIZED_CATEGORIES: readonly CategorySlug[] = ["clothing", "accessories", "home", "antiques"];
 
-/** Шинэ бараа нэмэх, эсвэл initial өгвөл засах форм */
-export function ListingForm({ live = false, initial }: { live?: boolean; initial?: Product }) {
+/** Шинэ бараа нэмэх, эсвэл initial өгвөл засах форм (нэг карт) */
+export function ListingForm({
+  live = false,
+  initial,
+  location,
+}: {
+  live?: boolean;
+  initial?: Product;
+  /** Профайл дахь байршил: урьдчилан бөглөнө */
+  location?: { city?: string; district?: string };
+}) {
   const { lang, t } = useLang();
   const [grade, setGrade] = useState<Grade>(initial?.grade ?? "B");
+  const [category, setCategory] = useState<CategorySlug>(initial?.category ?? VISIBLE_CATEGORY_SLUGS[0]);
   const [price, setPrice] = useState(initial ? String(initial.price) : "");
   // file-гүй нь аль хэдийн хадгалагдсан зураг
-  const [photos, setPhotos] = useState<{ file?: File; url: string }[]>(() => (initial?.images ?? []).map((url) => ({ url })));
-  const dim = (label: string) => initial?.measurements.find((m) => m.label === label)?.cm;
-  const extra = (initial?.measurements ?? []).filter((m) => !(Object.values(DIM_LABELS) as string[]).includes(m.label));
+  const [photos, setPhotos] = useState<{ file?: File; url: string; busy?: boolean; white?: boolean }[]>(() => (initial?.images ?? []).map((url) => ({ url })));
   const [published, setPublished] = useState<"" | "publish" | "draft">("");
   const [photoNote, setPhotoNote] = useState<string>();
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
+  const sized = SIZED_CATEGORIES.includes(category);
+  const processing = photos.some((p) => p.busy);
   const n = Number(price.replace(/\D/g, "")) || 0;
 
   const onFiles = (files: FileList | null) => {
@@ -36,13 +47,21 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
     const all = Array.from(files);
     const ok = all.filter((f) => PHOTO_TYPES.includes(f.type) && f.size <= MAX_PHOTO_MB * 1024 * 1024);
     setPhotoNote(ok.length < all.length ? t.photoSkipped : undefined);
-    const added = ok.map((file) => ({ file, url: URL.createObjectURL(file) }));
+    const added = ok.slice(0, MAX_PHOTOS - photos.length).map((file) => ({ file, url: URL.createObjectURL(file), busy: live }));
     setPhotos((p) => [...p, ...added].slice(0, MAX_PHOTOS));
+    if (!live) return;
+    // Шууд хуулж цагаан дэвсгэртэй болгоно. Амжилтгүй бол file хэвээр үлдэж, нийтлэхэд дахин хуулагдана
+    added.forEach(async ({ file, url }) => {
+      const data = new FormData();
+      data.set("photo", file);
+      const up = await uploadPhotoAction(data).catch(() => ({ url: undefined, white: false }));
+      setPhotos((p) => p.map((x) => (x.url !== url ? x : up.url ? { url: up.url, white: up.white } : { ...x, busy: false })));
+    });
   };
 
   return (
     <form
-      className="flex max-w-[860px] flex-col gap-7"
+      className="flex max-w-[760px] flex-col gap-6 rounded-3xl border border-line bg-cream p-4 sm:p-7"
       onSubmit={(e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -60,7 +79,7 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
         const data = new FormData(form);
         data.set("intent", intent);
         photos.forEach((p) => (p.file ? data.append("photos", p.file) : data.append("keep", p.url)));
-        data.set("extra_measurements", JSON.stringify(extra));
+        data.set("extra_measurements", JSON.stringify(initial?.measurements ?? []));
         start(async () => {
           const res = initial ? await updateListingAction(initial.id, data) : await createListingAction({}, data);
           if (res.error) {
@@ -77,7 +96,7 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
       }}
     >
       <fieldset
-        className={`flex flex-col gap-3 rounded-3xl border p-4 sm:p-5 ${dragging ? "border-accent bg-accent-soft" : "border-line bg-cream"}`}
+        className={`flex flex-col gap-3 rounded-2xl ${dragging ? "bg-accent-soft outline-2 outline-offset-4 outline-accent" : ""}`}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -94,8 +113,9 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
           <strong className="text-base">{t.photosHint}</strong>
           <span className="text-sm text-ink-2">{t.photosIntro}</span>
           <span className="text-xs text-muted">{t.photosRules}</span>
+          <span className="text-xs text-muted">{t.whiteBgNote}</span>
         </div>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-3">
           {photos.length < MAX_PHOTOS && (
             <label className="relative flex aspect-[4/5] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-faint bg-field p-2 text-center text-[13px] font-semibold hover:border-accent hover:bg-paper">
               <PlusIcon size={26} />
@@ -113,10 +133,15 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
               />
             </label>
           )}
-          {photos.map(({ url: src }, i) => (
+          {photos.map(({ url: src, busy, white }, i) => (
             <span key={src} className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-paper">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" className="size-full object-cover" />
+              <img src={src} alt="" className={`size-full ${white ? "bg-cream object-contain" : "object-cover"} ${busy ? "opacity-50" : ""}`} />
+              {(busy || white) && (
+                <span role="status" className="absolute inset-x-1.5 bottom-1.5 rounded-lg bg-cream px-1.5 py-1 text-center text-[10px] leading-tight font-semibold shadow-sm">
+                  {busy ? t.whiteBgWorking : `✓ ${t.whiteBg}`}
+                </span>
+              )}
               {i === 0 && <span className="absolute top-1.5 left-1.5 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-on-ink">{t.cover}</span>}
               <button
                 type="button"
@@ -136,105 +161,98 @@ export function ListingForm({ live = false, initial }: { live?: boolean; initial
         )}
       </fieldset>
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4.5">
-        <label className="label col-span-full">
-          {t.listingName}
-          <input className="field" name="name" required defaultValue={initial?.name} />
-        </label>
-        <label className="label">
-          {t.category}
-          <select className="field" name="category" defaultValue={initial?.category}>
-            {(initial?.category && !VISIBLE_CATEGORY_SLUGS.includes(initial.category)
-              ? [...VISIBLE_CATEGORY_SLUGS, initial.category]
-              : VISIBLE_CATEGORY_SLUGS
-            ).map((c) => (
-              <option key={c} value={c}>
-                {CATEGORY_NAMES[lang][c]}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      <label className="label">
+        {t.listingName}
+        <input className="field" name="name" required maxLength={120} defaultValue={initial?.name} />
+      </label>
+
+      <label className="label">
+        {t.category}
+        <select className="field" name="category" value={category} onChange={(e) => setCategory(e.target.value as CategorySlug)}>
+          {(initial?.category && !VISIBLE_CATEGORY_SLUGS.includes(initial.category)
+            ? [...VISIBLE_CATEGORY_SLUGS, initial.category]
+            : VISIBLE_CATEGORY_SLUGS
+          ).map((c) => (
+            <option key={c} value={c}>
+              {CATEGORY_NAMES[lang][c]}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <fieldset>
-        <legend className="mb-2.5 text-[13px] font-semibold">{t.condition}</legend>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2.5">
+        <legend className="mb-2 text-[13px] font-semibold">{t.condition}</legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {(["A", "B", "C", "D"] as const).map((g) => (
             <label
               key={g}
-              className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 ${g === grade ? "border-olive bg-chip" : "border-edge bg-field"}`}
+              className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg border px-2 py-2.5 text-center has-focus-visible:outline-2 has-focus-visible:outline-accent ${g === grade ? "border-accent bg-accent-soft" : "border-edge bg-field hover:border-ink"}`}
             >
-              <input type="radio" name="grade" value={g} checked={g === grade} onChange={() => setGrade(g)} className="mt-0.5 size-[18px] accent-olive" />
-              <span className="flex flex-col gap-1">
-                <strong className="flex flex-wrap items-center gap-2 text-[15px]">
-                  <StarRating grade={g} label={t.condition} word={GRADE_NAMES[lang][g].short} size={14} />
-                  {GRADE_NAMES[lang][g].short}
-                </strong>
-                <span className="text-xs leading-normal text-muted">{GRADE_NAMES[lang][g].desc}</span>
-              </span>
+              <input type="radio" name="grade" value={g} checked={g === grade} onChange={() => setGrade(g)} className="sr-only" />
+              <StarRating grade={g} label={t.condition} word={GRADE_NAMES[lang][g].short} size={14} />
+              <span className="text-[13px] font-semibold">{GRADE_NAMES[lang][g].short}</span>
             </label>
           ))}
         </div>
+        <p className="mt-2 text-xs text-muted">{GRADE_NAMES[lang][grade].desc}</p>
       </fieldset>
-
-      <fieldset>
-        <legend className="mb-2.5 text-[13px] font-semibold">{t.dims}</legend>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3">
-          {(
-            [
-              ["length", t.length],
-              ["width", t.width],
-              ["height", t.height],
-            ] as const
-          ).map(([n, l]) => (
-            <label key={n} className="label font-medium">
-              {l}
-              <input className="field" name={n} inputMode="decimal" defaultValue={dim(DIM_LABELS[n])} />
-            </label>
-          ))}
-          <label className="label font-medium">
-            {t.weight}
-            <input className="field" inputMode="decimal" placeholder={t.optional} />
-          </label>
-        </div>
-      </fieldset>
-
-      <div className="flex flex-wrap items-end gap-4.5">
-        <label className="label flex-[1_1_240px]">
-          {t.price}
-          <input className="field" name="price" inputMode="numeric" required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="30000" />
-        </label>
-        <div className="flex min-h-12 flex-[1_1_240px] flex-col gap-0.5 rounded-2xl bg-paper px-4 py-3" aria-live="polite">
-          <span className="text-xs text-muted">
-            {t.commission10}: {formatMNT(n * COMMISSION)}
-          </span>
-          <strong className="text-base">
-            {t.youGet}: {formatMNT(n * (1 - COMMISSION))}
-          </strong>
-        </div>
-      </div>
 
       <label className="label">
-        {t.description}
-        <textarea className="field min-h-28 py-3" rows={4} name="description" defaultValue={initial?.description} />
+        {t.price}
+        <input className="field" name="price" inputMode="numeric" required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="30000" />
+        <span className="text-xs font-normal text-muted" aria-live="polite">
+          {t.commission10}: {formatMNT(n * COMMISSION)} · {t.youGet}: <strong className="text-ink">{formatMNT(n * (1 - COMMISSION))}</strong>
+        </span>
       </label>
 
+      <label className="label">
+        {t.shortDescription}
+        <textarea className="field min-h-20 py-3" rows={3} name="description" defaultValue={initial?.description} />
+      </label>
+
+      {sized && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="label">
+            {t.size} ({t.optional})
+            <input className="field" name="size" maxLength={60} defaultValue={initial?.size} placeholder={category === "clothing" ? "M, 42" : "60 × 40 см"} />
+          </label>
+          <label className="label">
+            {t.material} ({t.optional})
+            <input className="field" name="material" maxLength={60} defaultValue={initial?.material} />
+          </label>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label className="label">
+          {t.city}
+          <input className="field" name="city" required maxLength={60} autoComplete="address-level1" defaultValue={initial?.seller.city ?? location?.city ?? "Улаанбаатар"} />
+        </label>
+        <label className="label">
+          {t.districtLabel}
+          <input className="field" name="district" maxLength={60} autoComplete="address-level2" defaultValue={initial?.seller.district ?? location?.district} />
+        </label>
+      </div>
+
       {published && !error && (
-        <p role="status" className="bg-olive-soft px-4 py-3 text-sm font-semibold text-olive-ink">
-          {!live ? t.publishedDemo : initial || published === "draft" ? t.listingSaved : t.published}
+        <p role="status" className="rounded-lg bg-olive-soft px-4 py-3 text-sm font-semibold text-olive-ink">
+          {!live ? t.publishedDemo : initial || published === "draft" ? t.listingSaved : t.published}{" "}
+          <Link href="/seller/products" className="underline">
+            {t.myListings}
+          </Link>
         </p>
       )}
       {error && (
-        <p role="alert" className="bg-brick-soft px-4 py-3 text-sm font-semibold text-brick-ink">
+        <p role="alert" className="rounded-lg bg-brick-soft px-4 py-3 text-sm font-semibold text-brick-ink">
           {t.listingFailed}: {error}
         </p>
       )}
 
       <div className="flex flex-wrap gap-3 border-t border-line pt-6">
-        <button type="submit" name="intent" value="publish" className="btn-primary" disabled={pending}>
+        <button type="submit" name="intent" value="publish" className="btn-primary" disabled={pending || processing}>
           {pending ? (photos.some((p) => p.file) ? t.uploading : t.sending) : t.publish}
         </button>
-        <button type="submit" name="intent" value="draft" className="btn-outline" disabled={pending}>
+        <button type="submit" name="intent" value="draft" className="btn-outline" disabled={pending || processing}>
           {t.saveDraft}
         </button>
       </div>

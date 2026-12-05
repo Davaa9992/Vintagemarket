@@ -46,7 +46,7 @@ async function saveToken(token: string) {
 
 async function requireToken(): Promise<string> {
   const token = await getToken();
-  if (!token) redirect("/login?next=/seller");
+  if (!token) redirect("/login?next=/seller/products");
   return token;
 }
 
@@ -65,18 +65,34 @@ export async function loginAction(_: FormState, form: FormData): Promise<FormSta
   redirect(safeNext(form.get("next")));
 }
 
+const NO_BACKEND = { error: "Backend холбогдоогүй байна (NEXT_PUBLIC_API_URL)" };
+
+const signupBody = (form: FormData) => ({
+  full_name: String(form.get("name") ?? "").trim(),
+  phone: String(form.get("phone") ?? "").trim(),
+  email: String(form.get("email") ?? "").trim(),
+  password: String(form.get("password") ?? ""),
+});
+
+/** Бүртгэлийн мэдээллийг шалгаад утсанд код илгээнэ */
+export async function signupCodeAction(_: FormState, form: FormData): Promise<FormState> {
+  if (!hasBackend) return NO_BACKEND;
+  try {
+    await apiFetch("/user/sign_up/code", { method: "POST", headers: await clientIp(), body: JSON.stringify(signupBody(form)) });
+    return { ok: true };
+  } catch (e) {
+    return { error: message(e) };
+  }
+}
+
+/** Код зөв бол бүртгэл үүсгэж нэвтрүүлнэ */
 export async function registerAction(_: FormState, form: FormData): Promise<FormState> {
-  if (!hasBackend) return { error: "Backend холбогдоогүй байна (NEXT_PUBLIC_API_URL)" };
+  if (!hasBackend) return NO_BACKEND;
   try {
     const data = await apiFetch<{ token: string }>("/user/sign_up", {
       method: "POST",
       headers: await clientIp(),
-      body: JSON.stringify({
-        full_name: String(form.get("name") ?? "").trim(),
-        phone: String(form.get("phone") ?? "").trim(),
-        email: String(form.get("email") ?? "").trim(),
-        password: String(form.get("password") ?? ""),
-      }),
+      body: JSON.stringify({ ...signupBody(form), code: String(form.get("code") ?? "").trim() }),
     });
     await saveToken(data.token);
   } catch (e) {
@@ -85,31 +101,47 @@ export async function registerAction(_: FormState, form: FormData): Promise<Form
   redirect(safeNext(form.get("next")));
 }
 
-export async function logoutAction() {
-  (await cookies()).delete(TOKEN_COOKIE);
-  redirect("/");
-}
-
-export async function openShopAction(_: FormState, form: FormData): Promise<FormState> {
-  const token = await requireToken();
+/** Нууц үг сэргээх код илгээнэ */
+export async function resetCodeAction(_: FormState, form: FormData): Promise<FormState> {
+  if (!hasBackend) return NO_BACKEND;
   try {
-    await apiFetch("/seller/shop", {
+    await apiFetch("/user/password/code", {
       method: "POST",
-      token,
-      body: JSON.stringify({
-        // Дэлгүүрийн нэрийг backend хэрэглэгчийн нэрээр автоматаар үүсгэнэ
-        city: String(form.get("city") ?? "").trim(),
-        district: String(form.get("district") ?? "").trim() || undefined,
-        focus: String(form.get("focus") ?? "").trim() || undefined,
-        bio: String(form.get("bio") ?? "").trim() || undefined,
-      }),
+      headers: await clientIp(),
+      body: JSON.stringify({ phone: String(form.get("phone") ?? "").trim() }),
     });
+    return { ok: true };
   } catch (e) {
     return { error: message(e) };
   }
-  revalidatePath("/seller", "layout");
-  // Дэлгүүр нээсний дараа шууд анхны бараагаа (бодит зурагтай) нэмэх хуудас руу
-  redirect("/seller/products/new");
+}
+
+/** Код + шинэ нууц үг. Амжилттай бол шууд нэвтрүүлнэ (хаагдсан бүртгэлийг нэвтрүүлэхгүй) */
+export async function resetPasswordAction(_: FormState, form: FormData): Promise<FormState> {
+  if (!hasBackend) return NO_BACKEND;
+  let token: string | undefined;
+  try {
+    const data = await apiFetch<{ token?: string }>("/user/password/reset", {
+      method: "POST",
+      headers: await clientIp(),
+      body: JSON.stringify({
+        phone: String(form.get("phone") ?? "").trim(),
+        code: String(form.get("code") ?? "").trim(),
+        newPassword: String(form.get("password") ?? ""),
+      }),
+    });
+    token = data.token;
+  } catch (e) {
+    return { error: message(e) };
+  }
+  if (!token) return { ok: true };
+  await saveToken(token);
+  redirect(safeNext(form.get("next")));
+}
+
+export async function logoutAction() {
+  (await cookies()).delete(TOKEN_COOKIE);
+  redirect("/");
 }
 
 const num = (v: FormDataEntryValue | null) => {
@@ -118,14 +150,26 @@ const num = (v: FormDataEntryValue | null) => {
 };
 
 /** Зураг: browser-оос base64 биш, File-ээр ирнэ. Backend руу биеэр нь урсгана */
-async function uploadImage(token: string, file: File): Promise<string> {
-  const data = await apiFetch<{ url: string }>(`/seller/upload/image?name=${encodeURIComponent(file.name || "photo.jpg")}`, {
+async function uploadImage(token: string, file: File): Promise<{ url: string; white: boolean }> {
+  const data = await apiFetch<{ url: string; white_background?: boolean }>(`/seller/upload/image?name=${encodeURIComponent(file.name || "photo.jpg")}`, {
     method: "POST",
     token,
     headers: { "Content-Type": file.type || "application/octet-stream" },
     body: await file.arrayBuffer(),
   });
-  return data.url;
+  return { url: data.url, white: data.white_background === true };
+}
+
+/** Сонгосон зургийг шууд хуулж, цагаан дэвсгэртэй хувилбарыг (боломжгүй бол эхийг) буцаана */
+export async function uploadPhotoAction(form: FormData): Promise<{ url?: string; white?: boolean; error?: string }> {
+  const token = await requireToken();
+  const file = form.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { error: "Зураг алга" };
+  try {
+    return await uploadImage(token, file);
+  } catch (e) {
+    return { error: message(e) };
+  }
 }
 
 /** Формоос backend-ийн барааны бие үүсгэнэ (шинэ зургийг хуулна, хуучныг "keep"-ээр үлдээнэ) */
@@ -145,7 +189,7 @@ async function listingBody(token: string, form: FormData): Promise<{ body?: Reco
   if (form.get("intent") !== "draft" && images.length + files.length === 0) {
     return { error: "Нийтлэхийн тулд дор хаяж нэг бодит зураг оруулна уу." };
   }
-  for (const f of files.slice(0, 8 - images.length)) images.push(await uploadImage(token, f));
+  for (const f of files.slice(0, 8 - images.length)) images.push((await uploadImage(token, f)).url);
 
   let extra: { label: string; cm: number }[] = [];
   try {
@@ -162,6 +206,9 @@ async function listingBody(token: string, form: FormData): Promise<{ body?: Reco
     .map(([label, v]) => ({ label: String(label), cm: num(v as FormDataEntryValue | null) }))
     .filter((m): m is { label: string; cm: number } => m.cm !== undefined);
 
+  // Ангилалд хамаагүй учир маягтад гараагүй талбарыг илгээхгүй (хуучин утга хэвээр)
+  const text = (k: string) => (form.has(k) ? { [k]: String(form.get(k) ?? "").trim() } : {});
+
   return {
     body: {
       name: String(form.get("name") ?? "").trim(),
@@ -170,6 +217,10 @@ async function listingBody(token: string, form: FormData): Promise<{ body?: Reco
       price: Math.round(num(form.get("price")?.toString().replace(/\D/g, "") ?? null) ?? 0),
       description: String(form.get("description") ?? "").trim(),
       measurements: [...extra, ...dims].slice(0, 12),
+      ...text("size"),
+      ...text("material"),
+      ...text("city"),
+      ...text("district"),
       images,
       published: form.get("intent") === "draft" ? 0 : 1,
     },
@@ -179,7 +230,6 @@ async function listingBody(token: string, form: FormData): Promise<{ body?: Reco
 function revalidateListings() {
   revalidatePath("/seller", "layout");
   revalidatePath("/products", "layout");
-  revalidatePath("/shops", "layout");
 }
 
 export async function createListingAction(_: FormState, form: FormData): Promise<FormState> {
@@ -275,12 +325,10 @@ export async function adminOrderStatusAction(id: string, status: string): Promis
   return adminPatch(`/admin/order/${encodeURIComponent(id)}/status`, { status });
 }
 
-export async function adminShopStatusAction(id: string, status: string): Promise<FormState> {
-  const res = await adminPatch(`/admin/shop/${encodeURIComponent(id)}/status`, { status });
-  if (res.ok) {
-    revalidatePath("/shops", "layout");
-    revalidatePath("/products", "layout");
-  }
+/** Барааг нийтэд харуулах/нуух */
+export async function adminProductPublishAction(id: string, published: string): Promise<FormState> {
+  const res = await adminPatch(`/admin/product/${encodeURIComponent(id)}`, { published: published === "1" ? 1 : 0 });
+  if (res.ok) revalidatePath("/products", "layout");
   return res;
 }
 

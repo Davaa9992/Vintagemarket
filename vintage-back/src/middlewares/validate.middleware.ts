@@ -7,7 +7,7 @@ import {
     PRODUCT_DECADES,
     PRODUCT_GRADES,
     PRODUCT_STATUSES,
-    SHOP_ORDER_STATUSES
+    SELLER_ORDER_STATUSES
 } from '@root/interfaces'
 
 /** URL параметрүүд зөв ObjectId эсэхийг шалгана: validateIds('id') */
@@ -58,6 +58,17 @@ const signupMiddleware = (req: Request, res: Response, next: NextFunction): void
         res.badRequest(new Error(PASSWORD_ERROR))
         return
     }
+    next()
+}
+
+/** { phone } → 8 оронтой цэвэр дугаар */
+const phoneMiddleware = (req: Request, res: Response, next: NextFunction): void => {
+    const data = req.body || {}
+    if (!PHONE_RE.test(String(data.phone || '').trim())) {
+        res.badRequest(new Error('8 оронтой утасны дугаар оруулна уу!'))
+        return
+    }
+    data.phone = digits(data.phone)
     next()
 }
 
@@ -126,6 +137,10 @@ const productMiddleware = (req: Request, res: Response, next: NextFunction): voi
     const publishing = (isCreate && data.published !== 0) || data.published === 1
     if (publishing && (isCreate || data.images !== undefined) && !(Array.isArray(data.images) && data.images.length > 0)) {
         res.badRequest(new Error('Нийтлэхийн тулд дор хаяж нэг бодит зураг оруулна уу'))
+        return
+    }
+    if ((data.city !== undefined && String(data.city).length > 60) || (data.district !== undefined && String(data.district).length > 60)) {
+        res.badRequest(new Error('Байршил 60 тэмдэгтээс урт байна'))
         return
     }
     if (data.status !== undefined && !PRODUCT_STATUSES.includes(data.status)) {
@@ -200,43 +215,10 @@ const orderStatusMiddleware = (req: Request, res: Response, next: NextFunction):
     next()
 }
 
-/** Худалдагч өөрийн хэсгийн төлөв: { status: 'shipped' | 'delivered' | 'cancelled' } */
-const shopOrderStatusMiddleware = (req: Request, res: Response, next: NextFunction): void => {
-    if (!SHOP_ORDER_STATUSES.includes(req.body?.status)) {
-        res.badRequest(new Error(`Төлөв буруу (${SHOP_ORDER_STATUSES.join(', ')})`))
-        return
-    }
-    next()
-}
-
-/** Дэлгүүр нээх, засах: { name, city, district?, focus?, bio? } */
-const shopMiddleware = (req: Request, res: Response, next: NextFunction): void => {
-    const data = req.body || {}
-    const isCreate = req.method === 'POST'
-    // Нээх үед нэр заавал биш: хоосон бол хэрэглэгчийн нэрээр автоматаар үүснэ (createShop)
-    if (!isCreate && data.name !== undefined && isBlank(data.name)) {
-        res.badRequest(new Error('Дэлгүүрийн нэр оруулна уу (60 тэмдэгт хүртэл)'))
-        return
-    }
-    if (!isBlank(data.name) && String(data.name).length > 60) {
-        res.badRequest(new Error('Дэлгүүрийн нэр 60 тэмдэгтээс урт байна'))
-        return
-    }
-    if ((isCreate || data.city !== undefined) && isBlank(data.city)) {
-        res.badRequest(new Error('Хот, аймгаа оруулна уу'))
-        return
-    }
-    // Барааны төрөл: нээх үед заавал (жагсаалтаас сонгосон ангиллын нэр), хуучин дэлгүүрийн чөлөөт бичвэр хэвээр
-    if (isCreate && isBlank(data.focus)) {
-        res.badRequest(new Error('Барааны төрлөө сонгоно уу'))
-        return
-    }
-    if (data.focus !== undefined && String(data.focus).length > 200) {
-        res.badRequest(new Error('Барааны төрөл 200 тэмдэгтээс урт байна'))
-        return
-    }
-    if (data.bio !== undefined && String(data.bio).length > 1000) {
-        res.badRequest(new Error('Танилцуулга 1000 тэмдэгтээс урт байна'))
+/** Зарагч өөрийн хэсгийн төлөв: { status: 'shipped' | 'delivered' | 'cancelled' } */
+const sellerOrderStatusMiddleware = (req: Request, res: Response, next: NextFunction): void => {
+    if (!SELLER_ORDER_STATUSES.includes(req.body?.status)) {
+        res.badRequest(new Error(`Төлөв буруу (${SELLER_ORDER_STATUSES.join(', ')})`))
         return
     }
     next()
@@ -258,12 +240,12 @@ const contactMiddleware = (req: Request, res: Response, next: NextFunction): voi
 export {
     validateIds,
     signupMiddleware,
+    phoneMiddleware,
     passwordMiddleware,
     categoryMiddleware,
     productMiddleware,
     orderMiddleware,
     orderStatusMiddleware,
-    shopOrderStatusMiddleware,
-    shopMiddleware,
+    sellerOrderStatusMiddleware,
     contactMiddleware
 }

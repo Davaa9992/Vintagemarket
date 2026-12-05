@@ -1,4 +1,4 @@
-// Дэлгүүрийн үндсэн төрлүүд (front-end талын загвар)
+// Сайтын үндсэн төрлүүд (front-end талын загвар)
 
 /** Нөхцлийн зэрэглэл: A шинэ, B эдэлгээ байхгүй, C эдэлгээтэй, D эдэлгээ ихтэй (дэлгэц дээр 5/4/3/2 од) */
 export type Grade = "A" | "B" | "C" | "D";
@@ -32,18 +32,12 @@ export interface Category {
   image: string;
 }
 
-export interface Seller {
-  slug: string;
+/** Зарагч: бүртгэлтэй хувь хүн */
+export interface ProductSeller {
+  id: string;
   name: string;
-  initials: string;
-  city: string;
+  city?: string;
   district?: string;
-  focus: string;
-  bio: string;
-  since: string;
-  listings: number;
-  sold: number;
-  rating: number;
 }
 
 export interface Measurement {
@@ -66,7 +60,7 @@ export interface Product {
   images: string[];
   /** Дэвсгэрийн өнгөний дугаар (0–3) */
   tone: number;
-  seller: string;
+  seller: ProductSeller;
   size?: string;
   material?: string;
   color?: string;
@@ -83,7 +77,7 @@ export interface OrderView {
   total: number;
   delivery: DeliveryMethod;
   items: { name: string; price: number; quantity: number; image?: string }[];
-  shops: { name: string; status: SellerOrderStatus }[];
+  sellers: { name: string; status: SellerOrderStatus }[];
 }
 
 export interface SellerSummary {
@@ -103,15 +97,9 @@ export interface SessionUser {
   /** Шинэ бүртгэлд заавал, хуучин хэрэглэгчид байхгүй байж болно */
   email?: string;
   role: "customer" | "seller" | "admin";
-  shop?: { name: string; slug: string; initials: string; status: string };
-}
-
-export interface Review {
-  seller: string;
-  stars: number;
-  text: string;
-  who: string;
-  item: string;
+  /** Бараа нэмэхэд урьдчилан бөглөх байршил */
+  city?: string;
+  district?: string;
 }
 
 export type PaymentMethod = "qpay" | "cash";
@@ -149,5 +137,6 @@ export interface ProductQuery {
   maxPrice?: number;
   q?: string;
   sort?: "new" | "low" | "high";
+  /** Зарагчийн id */
   seller?: string;
 }

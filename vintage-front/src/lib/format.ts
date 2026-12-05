@@ -6,7 +6,7 @@ export function formatMNT(n: number): string {
 /** Шимтгэлийн хувь (blueprint: 10%) */
 export const COMMISSION = 0.1;
 
-/** Нэг дэлгүүрийн хүргэлтийн үнэ (жишээ, backend-ээс ирэх ёстой) */
+/** Нэг зарагчийн хүргэлтийн үнэ (backend-ийн DELIVERY_FEE-тэй ижил) */
 export const DELIVERY_FEE = 6000;
 
 /** Чимэглэл зураг эсэх (/items/*.svg) */
@@ -24,4 +24,10 @@ export function toneBackground(tone: number, split = 74): string {
 
 export function cx(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(" ");
+}
+
+/** "Бат Дорж" → "БД" */
+export function initialsOf(name: string): string {
+  const parts = name.trim().split(/[\s.]+/).filter(Boolean);
+  return (parts.length > 1 ? parts[0][0] + parts[1][0] : (parts[0] ?? "?").slice(0, 2)).toUpperCase();
 }

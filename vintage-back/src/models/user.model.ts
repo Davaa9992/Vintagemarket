@@ -12,6 +12,8 @@ const schema = new Schema<IUser, UserModel, IUserMethods>(
         email: { type: String, lowercase: true, trim: true },
         pass_hash: { type: String, select: false },
         full_name: { type: String, required: true, trim: true },
+        city: { type: String, trim: true },
+        district: { type: String, trim: true },
         role: { type: String, enum: USER_ROLES, default: 'customer' },
         active: { type: Number, enum: [0, 1], default: 1 },
         blocked: { type: Number, enum: [0, 1], default: 0 },

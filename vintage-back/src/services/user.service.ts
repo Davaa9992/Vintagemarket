@@ -1,5 +1,5 @@
 import { FilterQuery, HydratedDocument, Types } from 'mongoose'
-import { Shop, User } from '@root/models'
+import { User } from '@root/models'
 import { IUser, IUserCreate, IUserMethods, IPagination, UserRole } from '@root/interfaces'
 import { FormatHelpers } from '@root/utils'
 
@@ -36,13 +36,15 @@ const registerSuccessfulLogin = async (id: Types.ObjectId): Promise<void> => {
 const getMe = async (id: Types.ObjectId) => {
     const user = await User.findById(id).lean()
     if (!user) return null
-    const { _id, email, full_name, phone, role, createdAt } = user
-    const shop = await Shop.findOne({ owner_id: _id }).select('name slug initials status').lean()
-    return { _id, email, full_name, phone, role, createdAt, shop }
+    const { _id, email, full_name, phone, city, district, role, createdAt } = user
+    return { _id, email, full_name, phone, city, district, role, createdAt }
 }
 
-const updateProfile = async (id: Types.ObjectId, data: { full_name?: string; phone?: string }): Promise<void> => {
-    const update = FormatHelpers.pick(data, ['full_name', 'phone'])
+const updateProfile = async (
+    id: Types.ObjectId,
+    data: { full_name?: string; phone?: string; city?: string; district?: string }
+): Promise<void> => {
+    const update = FormatHelpers.pick(data, ['full_name', 'phone', 'city', 'district'])
     if (Object.keys(update).length) await User.updateOne({ _id: id }, update, { runValidators: true })
 }
 

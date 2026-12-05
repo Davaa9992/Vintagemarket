@@ -16,7 +16,7 @@ export function SiteHeader({ lang, t }: { lang: Lang; t: Dict }) {
       <div className="border-b border-line bg-panel text-xs tracking-wide text-ink-2">
         <div className="container-vm flex flex-wrap justify-between gap-x-4 gap-y-1 py-2">
           <span>{t.topbar}</span>
-          <Link href="/seller" className="font-semibold text-ink hover:underline">
+          <Link href="/seller/products/new" className="font-semibold text-ink hover:underline">
             {t.becomeSeller} →
           </Link>
         </div>

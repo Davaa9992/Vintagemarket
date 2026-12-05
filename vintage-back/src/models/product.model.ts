@@ -11,7 +11,10 @@ const measurementSchema = new Schema(
 
 const schema = new Schema<IProduct>(
     {
-        shop_id: { type: Schema.Types.ObjectId, ref: 'Shop', required: true },
+        seller_id: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+        seller_name: { type: String, required: true, trim: true },
+        city: { type: String, trim: true },
+        district: { type: String, trim: true },
         name: { type: String, required: true, trim: true },
         slug: { type: String, required: true, trim: true },
         description: { type: String, trim: true },
@@ -36,7 +39,7 @@ const schema = new Schema<IProduct>(
 
 schema.index({ slug: 1 }, { unique: true })
 schema.index({ category_id: 1, published: 1, createdAt: -1 })
-schema.index({ shop_id: 1, createdAt: -1 })
+schema.index({ seller_id: 1, createdAt: -1 })
 schema.index({ status: 1 })
 schema.index({ grade: 1, decade: 1 })
 

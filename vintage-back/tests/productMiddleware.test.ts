@@ -47,3 +47,14 @@ describe('productMiddleware real photos', () => {
         assert.ok(run('PATCH', { published: 1, images: [photo] }).passed)
     })
 })
+
+describe('productMiddleware listing as an individual (no shop)', () => {
+    it('accepts a listing with just the item, photos and an optional location', () => {
+        assert.ok(run('POST', { ...base, images: [photo], city: 'Улаанбаатар', district: 'Баянзүрх' }).passed)
+        assert.ok(run('POST', { ...base, images: [photo] }).passed)
+    })
+
+    it('rejects an over-long location', () => {
+        assert.ok(!run('POST', { ...base, images: [photo], city: 'x'.repeat(61) }).passed)
+    })
+})

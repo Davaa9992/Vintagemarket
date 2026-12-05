@@ -1,6 +1,6 @@
 # Vintage Mongolia
 
-Олон худалдагчтай vintage дэлгүүр: `vintage-front` (Next.js) + `vintage-back` (Express + MongoDB).
+Хувь хүмүүс бараагаа зардаг зах: `vintage-front` (Next.js) + `vintage-back` (Express + MongoDB).
 
 ## Нэг командаар асаах (Docker)
 
@@ -13,7 +13,7 @@ docker compose run --rm back node dist/src/scripts/seed.js
 
 - Сайт: http://localhost:3000
 - API: http://localhost:5000/v1/status
-- Худалдагчаар нэвтрэх: `99110001` / `demo1234` (4 жишээ дэлгүүр: 99110001–99110004)
+- Зарагчаар нэвтрэх: `99110001` / `demo1234` (4 жишээ зарагч: 99110001–99110004)
 - Админ: `99000000` / `admin12345`
 
 Нууц үг, JWT_SECRET-ээ солих бол энэ хавтсанд `.env` үүсгэж `JWT_SECRET=...`, `ADMIN_PASSWORD=...` гэж бичнэ.

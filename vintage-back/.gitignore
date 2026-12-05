@@ -12,5 +12,8 @@ Thumbs.db
 # Админы upload хийсэн зургууд
 uploads/
 
+# AI загварууд (том файл)
+/models/
+
 # npm ашигладаг тул (package-lock.json)
 yarn.lock

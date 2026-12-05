@@ -49,14 +49,14 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
           ))}
         </select>
       </SearchForm>
-      <div className="overflow-x-auto rounded-3xl border border-line bg-cream">
+      <div className="relative overflow-x-auto rounded-3xl border border-line bg-cream">
         <table className="w-full min-w-[900px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs font-bold tracking-wider text-muted uppercase">
               <th scope="col" className="px-4 py-3">{t.orderId}</th>
               <th scope="col" className="px-4 py-3">{t.customer}</th>
               <th scope="col" className="px-4 py-3">{t.items}</th>
-              <th scope="col" className="px-4 py-3">{t.shopsAdmin}</th>
+              <th scope="col" className="px-4 py-3">{t.seller}</th>
               <th scope="col" className="px-4 py-3">{t.amount}</th>
               <th scope="col" className="px-4 py-3 text-right">{t.status}</th>
             </tr>
@@ -82,7 +82,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
                 </td>
                 <td className="max-w-[260px] px-4 py-3.5">{o.items}</td>
                 <td className="px-4 py-3.5 text-xs">
-                  {o.shops.map((s) => (
+                  {o.sellers.map((s) => (
                     <span key={s.name} className="block whitespace-nowrap">
                       {s.name}: <span className="text-muted">{statusLabel(t, s.status)}</span>
                     </span>

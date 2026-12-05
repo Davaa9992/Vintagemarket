@@ -7,8 +7,8 @@ import { FavButton } from "@/components/fav-button";
 import { Gallery } from "@/components/gallery";
 import { CardIcon, TruckIcon } from "@/components/icons";
 import { ProductCard, ProductGrid } from "@/components/product-card";
-import { getProduct, getProducts, getSeller } from "@/lib/api";
-import { formatMNT } from "@/lib/format";
+import { getProduct, getProducts } from "@/lib/api";
+import { formatMNT, initialsOf } from "@/lib/format";
 import { StarRating } from "@/components/star-rating";
 import { CATEGORY_NAMES, GRADE_NAMES } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
@@ -25,7 +25,8 @@ export default async function ProductPage({ params }: { params: Params }) {
   const { lang, t } = await getDict();
   const p = await getProduct(slug);
   if (!p) notFound();
-  const [seller, more] = await Promise.all([getSeller(p.seller), getProducts({ seller: p.seller })]);
+  const seller = p.seller;
+  const more = seller.id ? await getProducts({ seller: seller.id }) : [];
   const others = more.filter((x) => x.id !== p.id).slice(0, 4);
   const G = GRADE_NAMES[lang];
   const facts = [
@@ -106,19 +107,14 @@ export default async function ProductPage({ params }: { params: Params }) {
             </span>
           </div>
 
-          {seller && (
+          {seller.name && (
             <div className="flex items-center gap-3.5 border-t border-line py-4.5">
-              <Avatar initials={seller.initials} size={56} />
+              <Avatar initials={initialsOf(seller.name)} size={56} />
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-xs text-muted">{t.seller}</span>
-                <Link href={`/shops/${seller.slug}`} className="text-2xl leading-tight font-semibold">
-                  {seller.name}
-                </Link>
+                <strong className="text-2xl leading-tight font-semibold">{seller.name}</strong>
                 <span className="text-[13px] text-muted">{[seller.city, seller.district].filter(Boolean).join(", ")}</span>
               </div>
-              <Link href={`/shops/${seller.slug}`} className="link-caps">
-                {t.shop}
-              </Link>
             </div>
           )}
 
@@ -178,19 +174,12 @@ export default async function ProductPage({ params }: { params: Params }) {
         </section>
       </div>
 
-      {seller && others.length > 0 && (
+      {others.length > 0 && (
         <section className="pt-24">
-          <div className="mb-7 flex flex-wrap items-baseline justify-between gap-4">
-            <h2 className="text-4xl font-bold tracking-tight">
-              {seller.name} {t.moreFrom}
-            </h2>
-            <Link href={`/shops/${seller.slug}`} className="link-caps">
-              {t.viewShop}
-            </Link>
-          </div>
+          <h2 className="mb-7 section-title">{t.moreFrom}</h2>
           <ProductGrid>
             {others.map((o) => (
-              <ProductCard key={o.id} p={o} lang={lang} t={t} showCategory={false} />
+              <ProductCard key={o.id} p={o} lang={lang} t={t} showCategory={false} showSeller={false} />
             ))}
           </ProductGrid>
         </section>

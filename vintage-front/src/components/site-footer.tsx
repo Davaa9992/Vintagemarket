@@ -27,6 +27,7 @@ export function SiteFooter({ t }: { t: Dict }) {
         </div>
         <div className={col}>
           <strong className={head}>{t.footerSeller}</strong>
+          <Link href="/seller/products/new" className={a}>{t.becomeSeller}</Link>
           <Link href="/help#fees" className={a}>{t.feesAndPayouts}</Link>
           <Link href="/help#sell" className={a}>{t.howToSell}</Link>
         </div>

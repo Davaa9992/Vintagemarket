@@ -1,44 +1,30 @@
 import { Request, Response } from 'express'
 import { Types } from 'mongoose'
 import logger from '@root/loaders/logger'
-import { IShop, ShopOrderStatus } from '@root/interfaces'
-import { CategoryService, OrderService, ProductService, ShopService } from '@root/services'
-import { FormatHelpers } from '@root/utils'
+import { User } from '@root/models'
+import { IProduct, SellerOrderStatus } from '@root/interfaces'
+import { CategoryService, OrderService, ProductService } from '@root/services'
 import { readBody } from '../product/product.controller'
-
-const SHOP_FIELDS: (keyof IShop)[] = ['name', 'city', 'district', 'focus', 'bio']
 
 const fail = (res: Response, error: unknown): void => {
     logger.error(error)
     res.internalError(error as Error)
 }
 
-/** Дэлгүүр нээх (нэвтэрсэн хэрэглэгч, нэг хүн нэг дэлгүүр) */
-export const createShop = async (req: Request, res: Response): Promise<void> => {
-    try {
-        if (await ShopService.getByOwner(req.user._id)) {
-            res.badRequest(new Error('Танд дэлгүүр аль хэдийн байна'))
-            return
-        }
-        const data = FormatHelpers.pick(req.body, SHOP_FIELDS)
-        // Нэр оруулаагүй бол худалдагчийн нэрийг ашиглана (slug давхцвал -2, -3 гэх мэт нэмэгдэнэ)
-        if (!String(data.name ?? '').trim()) data.name = ShopService.defaultShopName(req.user.full_name)
-        res.respondWithData(await ShopService.createShop(req.user._id, data))
-    } catch (error) {
-        fail(res, error)
+/**
+ * Зарагчийн нэр, байршлыг бараанд онооно. Байршил ирээгүй бол профайлаас авна;
+ * профайлд байршил байхгүй бол анх оруулсныг профайлд хадгална (дараагийн бараанд урьдчилан бөглөнө)
+ */
+const withSeller = async (req: Request, data: Partial<IProduct>): Promise<Partial<IProduct>> => {
+    const user = req.user
+    const city = String(data.city ?? '').trim() || user.city
+    const district = String(data.district ?? '').trim() || user.district
+    if ((!user.city && city) || (!user.district && district)) {
+        await User.updateOne({ _id: user._id }, { $set: { ...(user.city ? {} : { city }), ...(user.district ? {} : { district }) } })
     }
-}
-
-export const getMyShop = async (req: Request, res: Response): Promise<void> => {
-    res.respondWithData(req.shop)
-}
-
-export const updateMyShop = async (req: Request, res: Response): Promise<void> => {
-    try {
-        res.respondWithData(await ShopService.updateShop(req.shop._id, FormatHelpers.pick(req.body, SHOP_FIELDS)))
-    } catch (error) {
-        fail(res, error)
-    }
+    // Хэрэглэгч анх бараа нэмэхэд "seller" эрхтэй болно (админ хэвээр)
+    if (user.role === 'customer') await User.updateOne({ _id: user._id }, { role: 'seller' })
+    return { ...data, seller_id: user._id, seller_name: user.full_name, city, district }
 }
 
 /** Өөрийн бараа (нийтлэгдээгүй, зарагдсан ч орно). ?status=available|sold */
@@ -46,7 +32,7 @@ export const getMyProducts = async (req: Request, res: Response): Promise<void> 
     try {
         const q = req.query as Record<string, string>
         const { items, pagination } = await ProductService.getProducts(req.pagination, {
-            shop_id: req.shop._id,
+            seller_id: req.user._id,
             status: q.status,
             search: q.search?.trim(),
             sort: q.sort as 'newest'
@@ -59,7 +45,7 @@ export const getMyProducts = async (req: Request, res: Response): Promise<void> 
 
 export const getMyProduct = async (req: Request, res: Response): Promise<void> => {
     try {
-        const product = await ProductService.findOwned(new Types.ObjectId(req.params.id), req.shop._id)
+        const product = await ProductService.findOwned(new Types.ObjectId(req.params.id), req.user._id)
         if (!product) {
             res.documentNotFound(new Error('Бараа олдсонгүй'))
             return
@@ -77,7 +63,7 @@ export const createMyProduct = async (req: Request, res: Response): Promise<void
             res.badRequest(new Error('Ангилал олдсонгүй'))
             return
         }
-        res.respondWithData(await ProductService.createProduct({ ...data, shop_id: req.shop._id }))
+        res.respondWithData(await ProductService.createProduct(await withSeller(req, data)))
     } catch (error) {
         fail(res, error)
     }
@@ -86,7 +72,7 @@ export const createMyProduct = async (req: Request, res: Response): Promise<void
 export const updateMyProduct = async (req: Request, res: Response): Promise<void> => {
     try {
         const id = new Types.ObjectId(req.params.id)
-        if (!(await ProductService.findOwned(id, req.shop._id))) {
+        if (!(await ProductService.findOwned(id, req.user._id))) {
             res.documentNotFound(new Error('Бараа олдсонгүй'))
             return
         }
@@ -104,7 +90,7 @@ export const updateMyProduct = async (req: Request, res: Response): Promise<void
 export const deleteMyProduct = async (req: Request, res: Response): Promise<void> => {
     try {
         const id = new Types.ObjectId(req.params.id)
-        if (!(await ProductService.findOwned(id, req.shop._id))) {
+        if (!(await ProductService.findOwned(id, req.user._id))) {
             res.documentNotFound(new Error('Бараа олдсонгүй'))
             return
         }
@@ -118,11 +104,11 @@ export const deleteMyProduct = async (req: Request, res: Response): Promise<void
     }
 }
 
-/** Өөрийн захиалгууд. ?status=pending|paid|shipped|delivered|cancelled */
+/** Өөрийн борлуулалт. ?status=pending|paid|shipped|delivered|cancelled */
 export const getMyOrders = async (req: Request, res: Response): Promise<void> => {
     try {
         const status = typeof req.query.status === 'string' ? req.query.status : undefined
-        const { items, pagination } = await OrderService.getShopOrders(req.shop._id, req.pagination, status)
+        const { items, pagination } = await OrderService.getSellerOrders(req.user._id, req.pagination, status)
         res.respondWithData(items, pagination)
     } catch (error) {
         fail(res, error)
@@ -131,10 +117,10 @@ export const getMyOrders = async (req: Request, res: Response): Promise<void> =>
 
 export const updateMyOrderStatus = async (req: Request, res: Response): Promise<void> => {
     try {
-        const { order, error } = await OrderService.updateShopStatus(
+        const { order, error } = await OrderService.updateSellerStatus(
             new Types.ObjectId(req.params.id),
-            req.shop._id,
-            req.body.status as ShopOrderStatus
+            req.user._id,
+            req.body.status as SellerOrderStatus
         )
         if (error) {
             res.badRequest(new Error(error))
@@ -148,7 +134,7 @@ export const updateMyOrderStatus = async (req: Request, res: Response): Promise<
 
 export const getMySummary = async (req: Request, res: Response): Promise<void> => {
     try {
-        res.respondWithData(await OrderService.getShopSummary(req.shop._id))
+        res.respondWithData(await OrderService.getSellerSummary(req.user._id))
     } catch (error) {
         fail(res, error)
     }

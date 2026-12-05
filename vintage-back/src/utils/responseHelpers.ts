@@ -1,13 +1,11 @@
 import { response } from 'express'
 import { Response } from 'express-serve-static-core'
-import { IUser, IPagination, IShop } from '@root/interfaces'
+import { IUser, IPagination } from '@root/interfaces'
 import logger from '@root/loaders/logger'
 
 declare module 'express-serve-static-core' {
     export interface Request {
         user?: IUser
-        /** sellerAuth: нэвтэрсэн худалдагчийн дэлгүүр */
-        shop?: IShop
         pagination: IPagination
         loggedIn?: boolean
     }

@@ -151,7 +151,10 @@ export function MobileMenu({ links }: { links: { href: string; label: string }[]
             <Link href="/cart" onClick={close} className={row}>
               {t.cart}
             </Link>
-            <Link href="/seller" onClick={close} className={row}>
+            <Link href="/seller/products" onClick={close} className={row}>
+              {t.myListings}
+            </Link>
+            <Link href="/seller/products/new" onClick={close} className={row}>
               {t.becomeSeller}
             </Link>
             <div className="mt-auto flex items-center gap-3 px-3 pt-4">

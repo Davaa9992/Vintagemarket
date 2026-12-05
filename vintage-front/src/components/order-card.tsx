@@ -15,7 +15,7 @@ export function statusLabel(t: Dict, s: SellerOrderStatus): string {
   return { pending: t.stPendingBuyer, paid: t.stPaidBuyer, shipped: t.stShipped, delivered: t.stDelivered, cancelled: t.stCancelled }[s];
 }
 
-/** Худалдан авагчийн захиалга: дугаар, огноо, төлөв, бараанууд, дэлгүүр тус бүрийн төлөв, нийт дүн */
+/** Худалдан авагчийн захиалга: дугаар, огноо, төлөв, бараанууд, зарагч тус бүрийн төлөв, нийт дүн */
 export function OrderCard({ o, t, lang }: { o: OrderView; t: Dict; lang: "mn" | "en" }) {
   const date = new Date(o.createdAt).toLocaleDateString(lang === "mn" ? "mn-MN" : "en-GB");
   return (
@@ -29,9 +29,9 @@ export function OrderCard({ o, t, lang }: { o: OrderView; t: Dict; lang: "mn" | 
         <span className={`rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap ${PILL[o.status]}`}>{statusLabel(t, o.status)}</span>
       </header>
 
-      {o.shops.length > 1 && (
+      {o.sellers.length > 1 && (
         <ul className="flex flex-wrap gap-2 px-5 pb-4 text-[13px]">
-          {o.shops.map((s) => (
+          {o.sellers.map((s) => (
             <li key={s.name} className="flex items-center gap-2 rounded-full border border-line px-3 py-1">
               <span className="font-medium">{s.name}</span>
               <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${PILL[s.status]}`}>{statusLabel(t, s.status)}</span>

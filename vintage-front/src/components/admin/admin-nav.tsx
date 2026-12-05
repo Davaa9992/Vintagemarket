@@ -8,7 +8,7 @@ export function AdminNav() {
   const path = usePathname();
   const items = [
     { href: "/admin", label: t.allOrders },
-    { href: "/admin/shops", label: t.shopsAdmin },
+    { href: "/admin/products", label: t.productsAdmin },
     { href: "/admin/users", label: t.usersAdmin },
   ];
   return (

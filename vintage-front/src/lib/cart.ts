@@ -10,8 +10,10 @@ export interface CartItem {
   price: number;
   image: string;
   tone: number;
-  seller: string;
-  era: string;
+  /** Хуучин сагсанд байхгүй байж болно */
+  sellerId?: string;
+  sellerName?: string;
+  sellerCity?: string;
   grade: Product["grade"];
 }
 
@@ -33,8 +35,9 @@ export function addToCart(p: Product) {
             price: p.price,
             image: p.images[0],
             tone: p.tone,
-            seller: p.seller,
-            era: p.era,
+            sellerId: p.seller.id,
+            sellerName: p.seller.name,
+            sellerCity: p.seller.city,
             grade: p.grade,
           },
         ],

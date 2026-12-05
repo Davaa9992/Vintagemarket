@@ -1,59 +1,20 @@
-/** Жишээ дэлгүүр, бараа. Front-end-ийн mock-data-тай ижил (зураг нь front-end-ийн /items/*.svg эсвэл /photos/*.jpg) */
-import { IMeasurement, IShop, ProductDecade, ProductGrade } from '@root/interfaces'
+/** Жишээ зарагчид (хувь хүмүүс), бараа. Front-end-ийн mock-data-тай ижил (зураг нь front-end-ийн /items/*.svg эсвэл /photos/*.jpg) */
+import { IMeasurement, ProductDecade, ProductGrade } from '@root/interfaces'
 
-export interface SeedShop extends Pick<IShop, 'name' | 'slug' | 'city' | 'focus' | 'bio' | 'sold_count' | 'rating'> {
-    district?: string
+/** Жишээ зарагч: энгийн бүртгэлтэй хэрэглэгч, байршилтай */
+export interface SeedSeller {
+    key: string
+    full_name: string
     phone: string
-    owner: string
+    city: string
+    district?: string
 }
 
-export const SEED_SHOPS: SeedShop[] = [
-    {
-        slug: 'hadgalsan-tsag',
-        name: 'Хадгалсан Цаг',
-        city: 'Улаанбаатар',
-        district: 'Сүхбаатар дүүрэг',
-        focus: 'хувцас, гоёл',
-        bio: 'Бид 1950–90-ээд оны монгол хувцас, гоёл чимэглэл, гэр ахуйн эд зүйлсийг цуглуулж, цэвэрлэн засаад зардаг. Бараа бүрийг өдрийн гэрэлд зурагдаж, хэмжээг нь гараар хэмжинэ.',
-        sold_count: 112,
-        rating: 4.9,
-        phone: '99110001',
-        owner: 'Д. Ганболд'
-    },
-    {
-        slug: 'goviin-avdar',
-        name: 'Говийн Авдар',
-        city: 'Даланзадгад',
-        focus: 'эртний эдлэл',
-        bio: 'Говийн айлуудаас цуглуулсан авдар, хөөрөг, зэс гуулин эдлэл.',
-        sold_count: 41,
-        rating: 4.8,
-        phone: '99110002',
-        owner: 'Б. Оюун'
-    },
-    {
-        slug: 'retro-khoroolol',
-        name: 'Ретро Хороолол',
-        city: 'Улаанбаатар',
-        district: 'Баянзүрх дүүрэг',
-        focus: 'цахилгаан бараа, ретро эд зүйлс',
-        bio: 'Зөвлөлтийн үеийн радио, фотоаппарат. Бүгдийг ажиллагааг нь шалгаж зарна.',
-        sold_count: 87,
-        rating: 4.7,
-        phone: '99110003',
-        owner: 'Т. Мөнх'
-    },
-    {
-        slug: 'hangain-huuchin',
-        name: 'Хангайн Хуучин',
-        city: 'Хархорин',
-        focus: 'тоглоом, цуглуулга',
-        bio: 'Хүүхэд насны тоглоом, марк, тэмдэг, дурсгалын зүйлс.',
-        sold_count: 33,
-        rating: 4.9,
-        phone: '99110004',
-        owner: 'Э. Саран'
-    }
+export const SEED_SELLERS: SeedSeller[] = [
+    { key: 'ganbold', full_name: 'Д. Ганболд', phone: '99110001', city: 'Улаанбаатар', district: 'Сүхбаатар дүүрэг' },
+    { key: 'oyun', full_name: 'Б. Оюун', phone: '99110002', city: 'Даланзадгад' },
+    { key: 'munkh', full_name: 'Т. Мөнх', phone: '99110003', city: 'Улаанбаатар', district: 'Баянзүрх дүүрэг' },
+    { key: 'saran', full_name: 'Э. Саран', phone: '99110004', city: 'Хархорин' }
 ]
 
 export interface SeedProduct {
@@ -64,7 +25,8 @@ export interface SeedProduct {
     decade: ProductDecade
     price: number
     grade: ProductGrade
-    shop: string
+    /** SEED_SELLERS-ийн key */
+    seller: string
     description?: string
     grade_note?: string
     size?: string
@@ -73,22 +35,22 @@ export interface SeedProduct {
     measurements?: IMeasurement[]
 }
 
-const DEFAULT_DESC = 'Худалдагч нөхцөл, хэмжээг шалгаж бичсэн. Нэмэлт зураг хэрэгтэй бол худалдагчаас асуугаарай.'
+const DEFAULT_DESC = 'Зарагч нөхцөл, хэмжээг шалгаж бичсэн. Нэмэлт зураг хэрэгтэй бол зарагчаас асуугаарай.'
 
 const ROWS: [string, string, string, string, ProductDecade, number, ProductGrade, string][] = [
-    ['deel', 'Ноосон дээл, торгон бүстэй', 'clothing', '1970-аад он', '70', 280000, 'A', 'hadgalsan-tsag'],
-    ['chest', 'Будгаар чимсэн модон авдар', 'home', '1950-аад он', 'old', 1200000, 'B', 'goviin-avdar'],
-    ['camera', 'Хуучин хальсан аппарат', 'electronics', '1970-аад он', '70', 185000, 'A', 'retro-khoroolol'],
-    ['bracelet', 'Мөнгөн бугуйвч, оюу шүрэнтэй', 'accessories', '1960-аад он', '60', 260000, 'A', 'hadgalsan-tsag'],
-    ['snuff', 'Хаш хөөрөг, шүрэн таглаатай', 'antiques', 'XIX зууны сүүл', 'old', 650000, 'B', 'goviin-avdar'],
-    ['record', 'Ардын дууны пянз', 'media', '1960-аад он', '60', 35000, 'C', 'retro-khoroolol'],
-    ['denim', 'Жинсэн хүрэм', 'clothing', '1990-ээд он', '90', 120000, 'A', 'hadgalsan-tsag'],
-    ['chair', 'Хилэн түшлэгтэй сандал', 'home', '1970-аад он', '70', 380000, 'B', 'hadgalsan-tsag'],
-    ['jug', 'Зэс домбо, гуулин бүстэй', 'antiques', 'XX зууны эх', 'old', 420000, 'B', 'goviin-avdar'],
-    ['radio', 'Модон хайрцагтай радио', 'electronics', '1960-аад он', '60', 160000, 'C', 'retro-khoroolol'],
-    ['bag', 'Арьсан гар цүнх', 'accessories', '1980-аад он', '80', 145000, 'B', 'hadgalsan-tsag'],
-    ['car', 'Тугалган тоглоом машин', 'toys', '1970-аад он', '70', 48000, 'C', 'hangain-huuchin'],
-    ['stamps', 'Шуудангийн маркийн цомог', 'collectibles', '1960–80-аад он', '60', 95000, 'B', 'hangain-huuchin']
+    ['deel', 'Ноосон дээл, торгон бүстэй', 'clothing', '1970-аад он', '70', 280000, 'A', 'ganbold'],
+    ['chest', 'Будгаар чимсэн модон авдар', 'home', '1950-аад он', 'old', 1200000, 'B', 'oyun'],
+    ['camera', 'Хуучин хальсан аппарат', 'electronics', '1970-аад он', '70', 185000, 'A', 'munkh'],
+    ['bracelet', 'Мөнгөн бугуйвч, оюу шүрэнтэй', 'accessories', '1960-аад он', '60', 260000, 'A', 'ganbold'],
+    ['snuff', 'Хаш хөөрөг, шүрэн таглаатай', 'antiques', 'XIX зууны сүүл', 'old', 650000, 'B', 'oyun'],
+    ['record', 'Ардын дууны пянз', 'media', '1960-аад он', '60', 35000, 'C', 'munkh'],
+    ['denim', 'Жинсэн хүрэм', 'clothing', '1990-ээд он', '90', 120000, 'A', 'ganbold'],
+    ['chair', 'Хилэн түшлэгтэй сандал', 'home', '1970-аад он', '70', 380000, 'B', 'ganbold'],
+    ['jug', 'Зэс домбо, гуулин бүстэй', 'antiques', 'XX зууны эх', 'old', 420000, 'B', 'oyun'],
+    ['radio', 'Модон хайрцагтай радио', 'electronics', '1960-аад он', '60', 160000, 'C', 'munkh'],
+    ['bag', 'Арьсан гар цүнх', 'accessories', '1980-аад он', '80', 145000, 'B', 'ganbold'],
+    ['car', 'Тугалган тоглоом машин', 'toys', '1970-аад он', '70', 48000, 'C', 'saran'],
+    ['stamps', 'Шуудангийн маркийн цомог', 'collectibles', '1960–80-аад он', '60', 95000, 'B', 'saran']
 ]
 
 const DETAILS: Record<string, Partial<SeedProduct>> = {
@@ -125,7 +87,7 @@ const DETAILS: Record<string, Partial<SeedProduct>> = {
     }
 }
 
-export const SEED_PRODUCTS: SeedProduct[] = ROWS.map(([slug, name, category, era, decade, price, grade, shop]) => ({
+export const SEED_PRODUCTS: SeedProduct[] = ROWS.map(([slug, name, category, era, decade, price, grade, seller]) => ({
     slug,
     name,
     category,
@@ -133,7 +95,7 @@ export const SEED_PRODUCTS: SeedProduct[] = ROWS.map(([slug, name, category, era
     decade,
     price,
     grade,
-    shop,
+    seller,
     description: DEFAULT_DESC,
     ...DETAILS[slug]
 }))

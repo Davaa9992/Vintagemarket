@@ -1,17 +1,17 @@
 import { FilterQuery, Types } from 'mongoose'
-import { Category, Product, Shop } from '@root/models'
+import { Category, Product, User } from '@root/models'
 import { IPagination, IProduct } from '@root/interfaces'
 import { FormatHelpers } from '@root/utils'
 
 export interface ProductFilter {
-    /** ангиллын slug, таслалаар олныг: "home,antiques" */
+    /** ангиллын slug, таслалаар олныг: "home,electronics" */
     category?: string[]
     grade?: string[]
     decade?: string[]
-    /** дэлгүүрийн slug */
-    shop?: string
-    /** худалдагчийн өөрийн бараа (нийтлэгдээгүйг ч оруулна) */
-    shop_id?: Types.ObjectId
+    /** нийтэд: тухайн зарагчийн бараа (seller_id) */
+    seller?: Types.ObjectId
+    /** зарагчийн өөрийн бараа (нийтлэгдээгүйг ч оруулна) */
+    seller_id?: Types.ObjectId
     search?: string
     size?: string
     min_price?: number
@@ -28,35 +28,28 @@ const SORTS: Record<string, Record<string, 1 | -1>> = {
     price_desc: { price: -1, createdAt: -1 }
 }
 
-const SHOP_FIELDS = 'name slug initials city district'
 const CATEGORY_FIELDS = 'name name_en slug'
 
-const activeShopIds = async (): Promise<Types.ObjectId[]> =>
-    (await Shop.find({ status: 'active' }).select('_id').lean()).map((s) => s._id)
-
-const emptyPage = (pagination: IPagination) => ({ items: [] as IProduct[], pagination: { ...pagination, total: 0, total_page: 0 } })
+/** Админ хаасан зарагчдын бараа нийтэд харагдахгүй */
+const blockedSellerIds = async (): Promise<Types.ObjectId[]> =>
+    (await User.find({ blocked: 1 }).select('_id').lean()).map((u) => u._id)
 
 const getProducts = async (pagination: IPagination, f: ProductFilter) => {
     const filter: FilterQuery<IProduct> = {}
-    if (f.shop_id) {
-        filter.shop_id = f.shop_id
+    if (f.seller_id) {
+        filter.seller_id = f.seller_id
         if (f.status) filter.status = f.status
     } else if (!f.admin) {
         filter.published = 1
         filter.status = { $ne: 'sold' }
-        // Хаагдсан, түр хаасан дэлгүүрийн бараа харагдахгүй
-        filter.shop_id = { $in: await activeShopIds() }
+        filter.seller_id = { $nin: await blockedSellerIds() }
     } else if (f.status) filter.status = f.status
     if (f.category?.length) {
         const categories = await Category.find({ slug: { $in: f.category } }).select('_id').lean()
-        if (!categories.length) return emptyPage(pagination)
+        if (!categories.length) return { items: [] as IProduct[], pagination: { ...pagination, total: 0, total_page: 0 } }
         filter.category_id = { $in: categories.map((c) => c._id) }
     }
-    if (f.shop) {
-        const shop = await Shop.findOne({ slug: f.shop, status: 'active' }).select('_id').lean()
-        if (!shop) return emptyPage(pagination)
-        filter.shop_id = shop._id
-    }
+    if (f.seller && !f.seller_id) filter.seller_id = f.admin ? f.seller : { $eq: f.seller, $nin: await blockedSellerIds() }
     if (f.grade?.length) filter.grade = { $in: f.grade }
     if (f.decade?.length) filter.decade = { $in: f.decade }
     if (f.search) {
@@ -75,26 +68,25 @@ const getProducts = async (pagination: IPagination, f: ProductFilter) => {
             .skip(pagination.offset)
             .limit(pagination.limit)
             .populate('category_id', CATEGORY_FIELDS)
-            .populate('shop_id', SHOP_FIELDS)
             .lean(),
         Product.countDocuments(filter)
     ])
     return { items, pagination: { ...pagination, total, total_page: Math.ceil(total / pagination.limit) } }
 }
 
-/** id эсвэл slug-аар. Нийтэд зөвхөн нийтлэгдсэн бараа */
+/** id эсвэл slug-аар. Нийтэд зөвхөн нийтлэгдсэн, хаагдаагүй зарагчийн бараа */
 const getProduct = async (idOrSlug: string, admin = false) => {
     const filter: FilterQuery<IProduct> = FormatHelpers.isObjectId(idOrSlug) ? { _id: idOrSlug } : { slug: idOrSlug }
     if (!admin) {
         filter.published = 1
-        filter.shop_id = { $in: await activeShopIds() }
+        filter.seller_id = { $nin: await blockedSellerIds() }
     }
-    return Product.findOne(filter).populate('category_id', CATEGORY_FIELDS).populate('shop_id', SHOP_FIELDS).lean()
+    return Product.findOne(filter).populate('category_id', CATEGORY_FIELDS).lean()
 }
 
-/** Худалдагчийн өөрийн бараа мөн эсэх */
-const findOwned = async (id: Types.ObjectId, shopId: Types.ObjectId) =>
-    Product.findOne({ _id: id, shop_id: shopId }).populate('category_id', CATEGORY_FIELDS).populate('shop_id', SHOP_FIELDS).lean()
+/** Зарагчийн өөрийн бараа мөн эсэх */
+const findOwned = async (id: Types.ObjectId, sellerId: Types.ObjectId) =>
+    Product.findOne({ _id: id, seller_id: sellerId }).populate('category_id', CATEGORY_FIELDS).lean()
 
 /** Давхцахгүй slug үүсгэнэ: "suede-jacket", "suede-jacket-2" ... */
 const uniqueSlug = async (name: string, exceptId?: Types.ObjectId): Promise<string> => {

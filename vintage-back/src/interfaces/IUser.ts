@@ -1,6 +1,6 @@
 import { Document } from 'mongoose'
 
-/** customer: худалдан авагч, seller: дэлгүүртэй худалдагч, admin: платформын админ */
+/** customer: худалдан авагч, seller: бараа зарсан хэрэглэгч, admin: платформын админ */
 export const USER_ROLES = ['customer', 'seller', 'admin'] as const
 export type UserRole = (typeof USER_ROLES)[number]
 
@@ -10,6 +10,9 @@ export interface IUser extends Document {
     email?: string
     pass_hash?: string
     full_name: string
+    /** Зарагчийн байршил (бараа нэмэхэд урьдчилан бөглөнө) */
+    city?: string
+    district?: string
     role: UserRole
     active: number
     blocked: number

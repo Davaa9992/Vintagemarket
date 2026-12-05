@@ -18,7 +18,13 @@ export interface IMeasurement {
 }
 
 export interface IProduct extends Document {
-    shop_id: Types.ObjectId
+    /** Зарагч (бүртгэлтэй хэрэглэгч). Хувь хүн өөрийн нэрээр шууд зарна */
+    seller_id: Types.ObjectId
+    /** Зарагчийн харагдах нэр (бараа нэмэх үеийн овог нэр) */
+    seller_name: string
+    /** Барааны байршил: хот/аймаг, дүүрэг/сум */
+    city?: string
+    district?: string
     name: string
     slug: string
     description?: string

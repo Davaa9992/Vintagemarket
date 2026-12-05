@@ -3,8 +3,8 @@ import { cookies } from "next/headers";
 import { apiFetch, hasBackend } from "./api";
 import type { SessionUser } from "./types";
 
-/** Backend холбогдоогүй үед самбарт харагдах жишээ худалдагч */
-export const DEMO_SELLER = "hadgalsan-tsag";
+/** Backend холбогдоогүй үед харагдах жишээ зарагч */
+export const DEMO_SELLER = "ganbold";
 
 /** JWT-г httpOnly cookie-д хадгална (lib/actions.ts) */
 export const TOKEN_COOKIE = "vm_token";
@@ -19,7 +19,8 @@ interface BackendMe {
   phone: string;
   email?: string;
   role: SessionUser["role"];
-  shop?: SessionUser["shop"] | null;
+  city?: string;
+  district?: string;
 }
 
 /** Нэвтэрсэн хэрэглэгч (token хүчингүй бол null) */
@@ -29,7 +30,7 @@ export async function getSession(): Promise<SessionUser | null> {
   if (!token) return null;
   try {
     const me = await apiFetch<BackendMe>("/user/info", { token });
-    return { id: me._id, name: me.full_name, phone: me.phone, email: me.email || undefined, role: me.role, shop: me.shop ?? undefined };
+    return { id: me._id, name: me.full_name, phone: me.phone, email: me.email || undefined, role: me.role, city: me.city || undefined, district: me.district || undefined };
   } catch {
     return null;
   }

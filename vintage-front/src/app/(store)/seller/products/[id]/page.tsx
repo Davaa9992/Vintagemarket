@@ -10,12 +10,11 @@ import { DEMO_SELLER } from "@/lib/session";
 type Params = Promise<{ id: string }>;
 
 export default async function EditListing({ params }: { params: Params }) {
-  const ctx = await getSellerContext();
-  if (ctx.mode === "live" && !ctx.slug) return null;
   const { id } = await params;
+  const ctx = await getSellerContext(`/seller/products/${id}`);
   const { t } = await getDict();
   const product =
-    ctx.mode === "live" ? await getSellerProduct(ctx.token, id) : PRODUCTS.find((p) => p.id === id && p.seller === DEMO_SELLER);
+    ctx.mode === "live" ? await getSellerProduct(ctx.token, id) : PRODUCTS.find((p) => p.id === id && p.seller.id === DEMO_SELLER);
   if (!product) notFound();
   return (
     <>

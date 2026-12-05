@@ -1,10 +1,10 @@
 import mongoose, { Schema } from 'mongoose'
-import { DELIVERY_METHODS, IOrder, ORDER_STATUSES, PAYMENT_METHODS, SHOP_ORDER_STATUSES } from '@root/interfaces'
+import { DELIVERY_METHODS, IOrder, ORDER_STATUSES, PAYMENT_METHODS, SELLER_ORDER_STATUSES } from '@root/interfaces'
 
 const itemSchema = new Schema(
     {
         product_id: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
-        shop_id: { type: Schema.Types.ObjectId, ref: 'Shop', required: true },
+        seller_id: { type: Schema.Types.ObjectId, ref: 'User', required: true },
         name: { type: String, required: true },
         price: { type: Number, required: true },
         quantity: { type: Number, required: true, min: 1 },
@@ -13,12 +13,12 @@ const itemSchema = new Schema(
     { _id: false }
 )
 
-// Худалдагч бүрийн хэсэг: өөрийн төлөв, дүн, шимтгэл, олгох дүн
-const shopOrderSchema = new Schema(
+// Зарагч бүрийн хэсэг: өөрийн төлөв, дүн, шимтгэл, олгох дүн
+const sellerOrderSchema = new Schema(
     {
-        shop_id: { type: Schema.Types.ObjectId, ref: 'Shop', required: true },
-        shop_name: { type: String, required: true },
-        status: { type: String, enum: SHOP_ORDER_STATUSES, default: 'pending' },
+        seller_id: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+        seller_name: { type: String, required: true },
+        status: { type: String, enum: SELLER_ORDER_STATUSES, default: 'pending' },
         subtotal: { type: Number, required: true, min: 0 },
         delivery_fee: { type: Number, default: 0, min: 0 },
         commission: { type: Number, required: true, min: 0 },
@@ -40,7 +40,7 @@ const schema = new Schema<IOrder>(
             address: { type: String, required: true, trim: true }
         },
         items: { type: [itemSchema], required: true },
-        shops: { type: [shopOrderSchema], required: true },
+        sellers: { type: [sellerOrderSchema], required: true },
         subtotal: { type: Number, required: true, min: 0 },
         delivery_fee: { type: Number, default: 0, min: 0 },
         total: { type: Number, required: true, min: 0 },
@@ -55,6 +55,6 @@ const schema = new Schema<IOrder>(
 schema.index({ code: 1 }, { unique: true })
 schema.index({ user_id: 1, createdAt: -1 })
 schema.index({ status: 1, createdAt: -1 })
-schema.index({ 'shops.shop_id': 1, createdAt: -1 })
+schema.index({ 'sellers.seller_id': 1, createdAt: -1 })
 
 export default mongoose.primary.model<IOrder>('Order', schema, 'orders')

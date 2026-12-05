@@ -1,18 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { VISIBLE_CATEGORY_SLUGS, type CategorySlug, type Product, type Seller } from "@/lib/types";
+import { VISIBLE_CATEGORY_SLUGS, type CategorySlug, type Product } from "@/lib/types";
 import { CATEGORY_NAMES } from "@/lib/i18n";
 import { useLang } from "./lang-provider";
 import { ProductCard, ProductGrid } from "./product-card";
 
 const TABS: ("all" | CategorySlug)[] = ["all", ...VISIBLE_CATEGORY_SLUGS];
 
-export function NewInTabs({ products, sellers }: { products: Product[]; sellers: Seller[] }) {
+export function NewInTabs({ products }: { products: Product[] }) {
   const { lang, t } = useLang();
   const [tab, setTab] = useState<(typeof TABS)[number]>("all");
   const list = products.filter((p) => tab === "all" || p.category === tab).slice(0, 8);
-  const sellerOf = (slug: string) => sellers.find((s) => s.slug === slug);
 
   return (
     <>
@@ -43,7 +42,7 @@ export function NewInTabs({ products, sellers }: { products: Product[]; sellers:
       </div>
       <ProductGrid min={240}>
         {list.map((p, i) => (
-          <ProductCard key={p.id} p={p} lang={lang} t={t} seller={sellerOf(p.seller)} isNew={tab === "all" && i < 3} />
+          <ProductCard key={p.id} p={p} lang={lang} t={t} isNew={tab === "all" && i < 3} />
         ))}
       </ProductGrid>
     </>

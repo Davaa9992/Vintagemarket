@@ -4,9 +4,9 @@ import { useState } from "react";
 import { demoOrder, hasBackend } from "@/lib/api";
 import { placeOrderAction } from "@/lib/actions";
 import { clearCart, removeFromCart, useCart, type CartItem } from "@/lib/cart";
-import { DELIVERY_FEE, formatMNT } from "@/lib/format";
+import { DELIVERY_FEE, formatMNT, initialsOf } from "@/lib/format";
 import { GRADE_NAMES } from "@/lib/i18n";
-import type { DeliveryMethod, PaymentMethod, Seller } from "@/lib/types";
+import type { DeliveryMethod, PaymentMethod } from "@/lib/types";
 import { Avatar } from "./avatar";
 import { CheckIcon, QrIcon } from "./icons";
 import { LoginFlow } from "./login-flow";
@@ -17,8 +17,9 @@ import { StarRating } from "./star-rating";
 type Step = 0 | 1 | 2 | 3;
 
 interface Group {
-  seller: Seller | undefined;
-  slug: string;
+  key: string;
+  name: string;
+  city?: string;
   items: CartItem[];
 }
 
@@ -26,12 +27,10 @@ const PHONE_RE = /^[0-9]{8}$/;
 const BANKS = ["Хаан банк", "Голомт", "ХасБанк", "ТДБ", "Төрийн банк"];
 
 export function Checkout({
-  sellers,
   customer,
   loginRequired,
   resumeDelivery,
 }: {
-  sellers: Seller[];
   /** Нэвтэрсэн хэрэглэгч: нэр, утсыг автоматаар бөглөнө */
   customer: { name: string; phone: string } | null;
   /** Backend холбогдсон үед захиалга өгөхөд нэвтрэх шаардлагатай */
@@ -55,9 +54,11 @@ export function Checkout({
 
   const groups: Group[] = [];
   for (const item of cart) {
-    let g = groups.find((x) => x.slug === item.seller);
+    // Хуучин сагсны бараанд зарагчийн мэдээлэл байхгүй байж болно
+    const key = item.sellerId || item.sellerName || "";
+    let g = groups.find((x) => x.key === key);
     if (!g) {
-      g = { slug: item.seller, seller: sellers.find((s) => s.slug === item.seller), items: [] };
+      g = { key, name: item.sellerName ?? "", city: item.sellerCity, items: [] };
       groups.push(g);
     }
     g.items.push(item);
@@ -154,13 +155,15 @@ export function Checkout({
               ) : (
                 <div className="flex flex-col gap-7">
                   {groups.map((g) => (
-                    <div key={g.slug} className="overflow-hidden rounded-3xl border border-line">
+                    <div key={g.key} className="overflow-hidden rounded-3xl border border-line">
                       <div className="flex items-center justify-between gap-3 bg-paper px-4.5 py-3.5">
-                        <Link href={`/shops/${g.slug}`} className="flex items-center gap-2.5 text-sm font-bold">
-                          <Avatar initials={g.seller?.initials ?? "?"} size={32} />
-                          {g.seller?.name ?? g.slug}
-                        </Link>
-                        <span className="text-[13px] text-muted">{g.seller?.city}</span>
+                        <span className="flex items-center gap-2.5 text-sm">
+                          <Avatar initials={initialsOf(g.name)} size={32} />
+                          <span>
+                            <span className="text-muted">{t.seller}:</span> <strong>{g.name || "—"}</strong>
+                          </span>
+                        </span>
+                        <span className="text-[13px] text-muted">{g.city}</span>
                       </div>
                       {g.items.map((it) => (
                         <div key={it.id} className="flex items-center gap-4.5 border-t border-line-soft p-4.5">
@@ -325,8 +328,8 @@ export function Checkout({
               {done.demo && <p className="rounded-lg bg-sand px-4 py-3 text-sm text-sand-ink">{t.demoNote}</p>}
               <div className="flex w-full flex-col overflow-hidden rounded-3xl border border-line">
                 {done.groups.map((g) => (
-                  <div key={g.slug} className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-4.5 py-4 last:border-b-0">
-                    <span className="font-bold">{g.seller?.name ?? g.slug}</span>
+                  <div key={g.key} className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-4.5 py-4 last:border-b-0">
+                    <span className="font-bold">{g.name || t.seller}</span>
                     <span className="text-sm text-muted">
                       {g.items.length} {t.itemsCount}
                     </span>

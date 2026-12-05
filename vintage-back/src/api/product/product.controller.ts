@@ -2,7 +2,8 @@ import { Request, Response } from 'express'
 import { Types } from 'mongoose'
 import logger from '@root/loaders/logger'
 import { IProduct } from '@root/interfaces'
-import { CategoryService, ProductService, ShopService } from '@root/services'
+import { User } from '@root/models'
+import { CategoryService, ProductService } from '@root/services'
 import { FormatHelpers } from '@root/utils'
 
 const num = (v: unknown): number | undefined => {
@@ -23,7 +24,7 @@ const list = (v: unknown): string[] | undefined => {
 }
 
 /**
- * ?category=home,antiques&grade=A,B&era=70,80&shop=hadgalsan-tsag&search=&size=M
+ * ?category=home,electronics&grade=A,B&seller=<userId>&search=&size=M
  * &min_price=&max_price=&sort=newest|price_asc|price_desc&page=&limit=
  */
 export const getProducts = async (req: Request, res: Response): Promise<void> => {
@@ -33,8 +34,7 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
             category: list(q.category),
             grade: list(q.grade),
             decade: list(q.era ?? q.decade),
-            shop: q.shop?.trim() || undefined,
-            shop_id: q.shop_id && FormatHelpers.isObjectId(q.shop_id) && isAdmin(req) ? new Types.ObjectId(q.shop_id) : undefined,
+            seller: q.seller && FormatHelpers.isObjectId(q.seller) ? new Types.ObjectId(q.seller) : undefined,
             search: q.search?.trim(),
             size: q.size?.trim(),
             min_price: num(q.min_price),
@@ -65,10 +65,10 @@ export const getProduct = async (req: Request, res: Response): Promise<void> => 
     }
 }
 
-/** Худалдагч оруулж болох талбарууд (shop_id-г биеэс авахгүй) */
+/** Зарагч оруулж болох талбарууд (seller_id-г биеэс авахгүй) */
 const FIELDS: (keyof IProduct)[] = [
-    'name', 'description', 'category_id', 'price', 'size', 'brand', 'era', 'decade',
-    'material', 'color', 'grade', 'grade_note', 'measurements', 'images', 'quantity', 'status', 'published'
+    'name', 'description', 'category_id', 'price', 'size', 'brand', 'era', 'decade', 'material', 'color',
+    'grade', 'grade_note', 'measurements', 'images', 'quantity', 'status', 'published', 'city', 'district'
 ]
 
 export const readBody = (body: Partial<IProduct>): Partial<IProduct> => {
@@ -79,15 +79,21 @@ export const readBody = (body: Partial<IProduct>): Partial<IProduct> => {
     return data
 }
 
-/** Админ: аль дэлгүүрийн бараа болохыг shop_id-аар заана */
+/** Админ: аль хэрэглэгчийн бараа болохыг seller_id-аар заана */
 export const createProduct = async (req: Request, res: Response): Promise<void> => {
     try {
         const data = readBody(req.body)
-        if (!FormatHelpers.isObjectId(req.body?.shop_id) || !(await ShopService.exists(req.body.shop_id))) {
-            res.badRequest(new Error('Дэлгүүр олдсонгүй (shop_id)'))
+        const seller = FormatHelpers.isObjectId(req.body?.seller_id)
+            ? await User.findById(req.body.seller_id).select('full_name city district').lean()
+            : null
+        if (!seller) {
+            res.badRequest(new Error('Зарагч олдсонгүй (seller_id)'))
             return
         }
-        data.shop_id = new Types.ObjectId(String(req.body.shop_id))
+        data.seller_id = seller._id
+        data.seller_name = seller.full_name
+        data.city = data.city || seller.city
+        data.district = data.district || seller.district
         if (!(await CategoryService.exists(data.category_id))) {
             res.badRequest(new Error('Ангилал олдсонгүй'))
             return

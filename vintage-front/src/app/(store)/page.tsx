@@ -2,14 +2,14 @@ import Link from "next/link";
 import { NewInTabs } from "@/components/new-in-tabs";
 import { SearchIcon } from "@/components/icons";
 import { ProductArt } from "@/components/product-art";
-import { getCategories, getProducts, getSellers } from "@/lib/api";
+import { getCategories, getProducts } from "@/lib/api";
 import { CATEGORY_NAMES } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
 import { HOME_HIDDEN_CATEGORIES } from "@/lib/types";
 
 export default async function HomePage() {
   const { lang, t } = await getDict();
-  const [products, categories, sellers] = await Promise.all([getProducts(), getCategories(), getSellers()]);
+  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
 
   return (
     <>
@@ -33,7 +33,7 @@ export default async function HomePage() {
               <Link href="/products" className="btn-primary">
                 {t.shopNow}
               </Link>
-              <Link href="/seller" className="btn-outline">
+              <Link href="/seller/products/new" className="btn-outline">
                 {t.becomeSeller}
               </Link>
             </div>
@@ -79,7 +79,7 @@ export default async function HomePage() {
 
         {/* New in */}
         <section className="container-vm pt-16">
-          <NewInTabs products={products} sellers={sellers} />
+          <NewInTabs products={products} />
         </section>
       </div>
     </>

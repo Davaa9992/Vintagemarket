@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatMNT } from "@/lib/format";
 import { CATEGORY_NAMES, GRADE_NAMES, type Dict, type Lang } from "@/lib/i18n";
-import type { Product, Seller } from "@/lib/types";
+import type { Product } from "@/lib/types";
 import { FavButton } from "./fav-button";
 import { StarRating } from "./star-rating";
 import { ProductArt } from "./product-art";
@@ -10,15 +10,15 @@ export function ProductCard({
   p,
   lang,
   t,
-  seller,
   showCategory = true,
+  showSeller = true,
   isNew = false,
 }: {
   p: Product;
   lang: Lang;
   t: Dict;
-  seller?: Seller;
   showCategory?: boolean;
+  showSeller?: boolean;
   /** "Шинэ" тэмдэг харуулах эсэх (хамгийн сүүлд нэмэгдсэн бараа) */
   isNew?: boolean;
 }) {
@@ -51,7 +51,7 @@ export function ProductCard({
         </Link>
         <div className="mt-0.5 flex items-baseline justify-between gap-2">
           <span className="text-[17px] font-semibold">{formatMNT(p.price)}</span>
-          {seller && <span className="truncate text-xs text-muted">{seller.name}</span>}
+          {showSeller && p.seller.name && <span className="truncate text-xs text-muted">{p.seller.name}</span>}
         </div>
       </div>
     </article>

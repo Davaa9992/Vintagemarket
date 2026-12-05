@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
 import jwt from 'jsonwebtoken'
 import config from '@root/config'
-import { Shop, User } from '@root/models'
+import { User } from '@root/models'
 import { IUser, UserRole } from '@root/interfaces'
 
 /** Cookie (token) эсвэл Authorization: Bearer <token>-оос токен уншина */
@@ -54,26 +54,8 @@ const userAuth = requireRole()
 /** Зөвхөн админ (бараа, захиалга удирдах) */
 const adminAuth = requireRole('admin')
 
-/** Дэлгүүртэй худалдагч (эсвэл админ). req.shop-д дэлгүүрийг ононо */
-const sellerAuth = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    const user = await resolveUser(req)
-    if (!user) {
-        res.unauthorized()
-        return
-    }
-    attach(req, user)
-    const shop = await Shop.findOne({ owner_id: user._id })
-    if (!shop) {
-        res.resourceForbidden(new Error('Эхлээд дэлгүүрээ нээнэ үү'))
-        return
-    }
-    if (shop.status === 'blocked') {
-        res.resourceForbidden(new Error('Таны дэлгүүр хаагдсан байна'))
-        return
-    }
-    req.shop = shop
-    next()
-}
+/** Зарагч: нэвтэрсэн, хаагдаагүй ямар ч хэрэглэгч бараагаа шууд зарна */
+const sellerAuth = requireRole()
 
 /** Нэвтрээгүй ч болно; нэвтэрсэн бол req.user-г ононо */
 const checkToken = async (req: Request, _res: Response, next: NextFunction): Promise<void> => {

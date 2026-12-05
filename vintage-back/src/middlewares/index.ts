@@ -4,12 +4,12 @@ export { authLimiter, submitLimiter } from './rateLimit.middleware'
 export {
     validateIds,
     signupMiddleware,
+    phoneMiddleware,
     passwordMiddleware,
     categoryMiddleware,
     productMiddleware,
     orderMiddleware,
     orderStatusMiddleware,
-    shopOrderStatusMiddleware,
-    shopMiddleware,
+    sellerOrderStatusMiddleware,
     contactMiddleware
 } from './validate.middleware'

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ProductFilters, ActiveChips, SearchBox, SortSelect } from "@/components/product-filters";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { SavedOnly } from "@/components/saved-only";
-import { getProducts, getSellers } from "@/lib/api";
+import { getProducts } from "@/lib/api";
 import { CATEGORY_NAMES } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
 import { CATEGORY_SLUGS, VISIBLE_CATEGORY_SLUGS, type CategorySlug, type Grade, type ProductQuery } from "@/lib/types";
@@ -35,15 +35,14 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
     sort: sp.sort === "low" || sp.sort === "high" ? sp.sort : "new",
   };
   const savedOnly = sp.saved === "1";
-  const [products, all, sellers] = await Promise.all([getProducts(query), getProducts(), getSellers()]);
+  const [products, all] = await Promise.all([getProducts(query), getProducts()]);
   const counts = Object.fromEntries(CATEGORY_SLUGS.map((c) => [c, all.filter((p) => p.category === c).length])) as Record<CategorySlug, number>;
-  const sellerOf = (slug: string) => sellers.find((s) => s.slug === slug);
   const title =
     savedOnly ? t.favorites : query.categories?.length === 1 ? CATEGORY_NAMES[lang][query.categories[0]] : t.allProducts;
 
   const cards = products.map((p, i) => ({
     id: p.id,
-    node: <ProductCard key={p.id} p={p} lang={lang} t={t} seller={sellerOf(p.seller)} isNew={query.sort === "new" && i < 3} />,
+    node: <ProductCard key={p.id} p={p} lang={lang} t={t} isNew={query.sort === "new" && i < 3} />,
   }));
 
   return (

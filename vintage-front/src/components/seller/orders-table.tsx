@@ -38,7 +38,7 @@ export function OrdersTable({ orders, live = false }: { orders: SellerOrder[]; l
           {error}
         </p>
       )}
-      <div className="overflow-x-auto rounded-3xl border border-line bg-cream">
+      <div className="relative overflow-x-auto rounded-3xl border border-line bg-cream">
         <table className="w-full min-w-[720px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs font-bold tracking-wider text-muted uppercase">

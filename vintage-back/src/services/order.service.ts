@@ -1,5 +1,5 @@
 import { FilterQuery, Types } from 'mongoose'
-import { Order, Product, Shop } from '@root/models'
+import { Order, Product } from '@root/models'
 import {
     DeliveryMethod,
     IOrder,
@@ -7,7 +7,7 @@ import {
     IPagination,
     OrderStatus,
     PaymentMethod,
-    ShopOrderStatus
+    SellerOrderStatus
 } from '@root/interfaces'
 import { FormatHelpers, OrderHelpers } from '@root/utils'
 
@@ -33,10 +33,12 @@ const restock = async (items: { product_id: Types.ObjectId; quantity: number }[]
 /**
  * Захиалга үүсгэнэ. Бараа бүрийн үлдэгдлийг атомаар хасна; дуусвал "reserved" болно.
  * Аль нэг бараа дууссан бол өмнө хассан үлдэгдлийг буцаагаад алдаа өгнө.
- * Захиалгыг дэлгүүр бүрээр хувааж, шимтгэл, хүргэлтийг тооцно
+ * Захиалгыг зарагч бүрээр хувааж, шимтгэл, хүргэлтийг тооцно
  */
 const createOrder = async (data: OrderCreate): Promise<{ order?: IOrder; error?: string }> => {
     const taken: IOrderItem[] = []
+    // Зарагчийн нэрийг барааны seller_name-ээс авна
+    const names = new Map<string, string>()
     for (const { product_id, quantity } of data.items) {
         const product = await Product.findOneAndUpdate(
             { _id: product_id, published: 1, status: 'available', quantity: { $gte: quantity } },
@@ -49,9 +51,10 @@ const createOrder = async (data: OrderCreate): Promise<{ order?: IOrder; error?:
             return { error: p ? `"${p.name}" бараа дууссан эсвэл захиалгад орсон байна` : 'Бараа олдсонгүй' }
         }
         if (product.quantity === 0) await Product.updateOne({ _id: product._id }, { status: 'reserved' })
+        names.set(String(product.seller_id), product.seller_name)
         taken.push({
             product_id: product._id,
-            shop_id: product.shop_id,
+            seller_id: product.seller_id,
             name: product.name,
             price: product.price,
             quantity,
@@ -59,10 +62,7 @@ const createOrder = async (data: OrderCreate): Promise<{ order?: IOrder; error?:
         })
     }
     try {
-        const shopIds = [...new Set(taken.map((i) => String(i.shop_id)))]
-        const shops = await Shop.find({ _id: { $in: shopIds } }).select('name').lean()
-        const names = new Map(shops.map((s) => [String(s._id), s.name]))
-        const totals = OrderHelpers.splitByShop(taken, data.delivery, names)
+        const totals = OrderHelpers.splitBySeller(taken, data.delivery, names)
         const order = await Order.create({
             code: FormatHelpers.orderCode(),
             user_id: data.user_id,
@@ -104,14 +104,13 @@ const trackOrder = async (code: string, phone: string) =>
         // "+976 9911-2233" -> "99112233"
         'customer.phone': phone.replace(/\D/g, '').replace(/^976(?=\d{8}$)/, '')
     })
-        .select('code status shops.shop_name shops.status items total delivery payment_method createdAt')
+        .select('code status sellers.seller_name sellers.status items total delivery payment_method createdAt')
         .lean()
 
-/** Дэлгүүр бүрт хүргэгдсэн барааг "sold" болгож, зарагдсан тоог нэмнэ */
-const markDelivered = async (order: { items: IOrderItem[] }, shopId: Types.ObjectId): Promise<void> => {
-    const items = order.items.filter((i) => String(i.shop_id) === String(shopId))
+/** Зарагчид хүргэгдсэн барааг "sold" болгоно */
+const markDelivered = async (order: { items: IOrderItem[] }, sellerId: Types.ObjectId): Promise<void> => {
+    const items = order.items.filter((i) => String(i.seller_id) === String(sellerId))
     await Product.updateMany({ _id: { $in: items.map((i) => i.product_id) }, quantity: 0 }, { status: 'sold' })
-    await Shop.updateOne({ _id: shopId }, { $inc: { sold_count: items.reduce((s, i) => s + i.quantity, 0) } })
 }
 
 /**
@@ -123,7 +122,7 @@ const updateStatus = async (id: Types.ObjectId, status: OrderStatus) => {
     if (!order) return null
     if (order.status === status) return order.toObject()
     if (order.status === 'cancelled') throw new Error('Цуцлагдсан захиалгын төлөвийг солих боломжгүй')
-    const partStatus: Partial<Record<OrderStatus, ShopOrderStatus>> = {
+    const partStatus: Partial<Record<OrderStatus, SellerOrderStatus>> = {
         paid: 'paid',
         shipped: 'shipped',
         completed: 'delivered',
@@ -131,10 +130,10 @@ const updateStatus = async (id: Types.ObjectId, status: OrderStatus) => {
     }
     const next = partStatus[status]
     if (status === 'cancelled') await restock(order.items)
-    for (const part of order.shops) {
+    for (const part of order.sellers) {
         if (!next || part.status === 'cancelled' || part.status === 'delivered') continue
         if (next === 'delivered') {
-            await markDelivered(order, part.shop_id)
+            await markDelivered(order, part.seller_id)
             part.delivered_at = new Date()
         }
         part.status = next
@@ -144,45 +143,45 @@ const updateStatus = async (id: Types.ObjectId, status: OrderStatus) => {
     return order.toObject()
 }
 
-/** Худалдагч өөрийн хэсгийн төлөвийг солино (илгээсэн, хүргэгдсэн) */
-const updateShopStatus = async (
+/** Зарагч өөрийн хэсгийн төлөвийг солино (илгээсэн, хүргэгдсэн) */
+const updateSellerStatus = async (
     id: Types.ObjectId,
-    shopId: Types.ObjectId,
-    status: ShopOrderStatus
+    sellerId: Types.ObjectId,
+    status: SellerOrderStatus
 ): Promise<{ order?: IOrder; error?: string }> => {
-    const order = await Order.findOne({ _id: id, 'shops.shop_id': shopId })
+    const order = await Order.findOne({ _id: id, 'sellers.seller_id': sellerId })
     if (!order) return { error: 'Захиалга олдсонгүй' }
-    const part = order.shops.find((s) => String(s.shop_id) === String(shopId))
+    const part = order.sellers.find((s) => String(s.seller_id) === String(sellerId))
     if (!OrderHelpers.canSellerMove(part.status, status)) {
         return { error: `"${part.status}" төлвөөс "${status}" болгох боломжгүй` }
     }
     if (status === 'cancelled') {
-        await restock(order.items.filter((i) => String(i.shop_id) === String(shopId)))
+        await restock(order.items.filter((i) => String(i.seller_id) === String(sellerId)))
     }
     if (status === 'shipped') part.shipped_at = new Date()
     if (status === 'delivered') {
         part.delivered_at = new Date()
-        await markDelivered(order, shopId)
+        await markDelivered(order, sellerId)
     }
     part.status = status
     order.status = OrderHelpers.overallStatus(
         order.status,
-        order.shops.map((s) => s.status)
+        order.sellers.map((s) => s.status)
     )
     await order.save()
     return { order: order.toObject() }
 }
 
-/** Худалдагчийн захиалгууд: зөвхөн өөрийн бараа, өөрийн хэсэг харагдана */
-const getShopOrders = async (shopId: Types.ObjectId, pagination: IPagination, status?: string) => {
-    const filter: FilterQuery<IOrder> = { 'shops.shop_id': shopId }
-    if (status) filter.shops = { $elemMatch: { shop_id: shopId, status } }
+/** Зарагчийн захиалгууд: зөвхөн өөрийн бараа, өөрийн хэсэг харагдана */
+const getSellerOrders = async (sellerId: Types.ObjectId, pagination: IPagination, status?: string) => {
+    const filter: FilterQuery<IOrder> = { 'sellers.seller_id': sellerId }
+    if (status) filter.sellers = { $elemMatch: { seller_id: sellerId, status } }
     const [orders, total] = await Promise.all([
         Order.find(filter).sort({ createdAt: -1 }).skip(pagination.offset).limit(pagination.limit).lean(),
         Order.countDocuments(filter)
     ])
     const items = orders.map((o) => {
-        const part = o.shops.find((s) => String(s.shop_id) === String(shopId))
+        const part = o.sellers.find((s) => String(s.seller_id) === String(sellerId))
         return {
             _id: o._id,
             code: o.code,
@@ -191,35 +190,35 @@ const getShopOrders = async (shopId: Types.ObjectId, pagination: IPagination, st
             delivery: o.delivery,
             payment_method: o.payment_method,
             note: o.note,
-            items: o.items.filter((i) => String(i.shop_id) === String(shopId)),
+            items: o.items.filter((i) => String(i.seller_id) === String(sellerId)),
             ...part
         }
     })
     return { items, pagination: { ...pagination, total, total_page: Math.ceil(total / pagination.limit) } }
 }
 
-/** Худалдагчийн самбарын тоо: энэ сарын борлуулалт, олгох дүн, илгээх захиалга */
-const getShopSummary = async (shopId: Types.ObjectId) => {
+/** Зарагчийн самбарын тоо: энэ сарын борлуулалт, олгох дүн, илгээх захиалга */
+const getSellerSummary = async (sellerId: Types.ObjectId) => {
     const now = new Date()
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
     const [month, toShip, active, drafts] = await Promise.all([
         Order.aggregate<{ _id: null; sales: number; commission: number; payout: number; items: number }>([
-            { $match: { 'shops.shop_id': shopId, createdAt: { $gte: monthStart } } },
-            { $unwind: '$shops' },
-            { $match: { 'shops.shop_id': shopId, 'shops.status': { $ne: 'cancelled' } } },
+            { $match: { 'sellers.seller_id': sellerId, createdAt: { $gte: monthStart } } },
+            { $unwind: '$sellers' },
+            { $match: { 'sellers.seller_id': sellerId, 'sellers.status': { $ne: 'cancelled' } } },
             {
                 $group: {
                     _id: null,
-                    sales: { $sum: '$shops.subtotal' },
-                    commission: { $sum: '$shops.commission' },
-                    payout: { $sum: '$shops.payout' },
+                    sales: { $sum: '$sellers.subtotal' },
+                    commission: { $sum: '$sellers.commission' },
+                    payout: { $sum: '$sellers.payout' },
                     items: { $sum: 1 }
                 }
             }
         ]),
-        Order.countDocuments({ shops: { $elemMatch: { shop_id: shopId, status: { $in: ['pending', 'paid'] } } } }),
-        Product.countDocuments({ shop_id: shopId, published: 1, status: 'available' }),
-        Product.countDocuments({ shop_id: shopId, published: 0 })
+        Order.countDocuments({ sellers: { $elemMatch: { seller_id: sellerId, status: { $in: ['pending', 'paid'] } } } }),
+        Product.countDocuments({ seller_id: sellerId, published: 1, status: 'available' }),
+        Product.countDocuments({ seller_id: sellerId, published: 0 })
     ])
     const m = month[0]
     return {
@@ -239,8 +238,8 @@ const getSummary = async () => {
         Order.aggregate<{ _id: string; count: number }>([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
         Order.aggregate<{ _id: null; total: number; commission: number }>([
             { $match: { status: { $in: ['paid', 'shipped', 'completed'] } } },
-            { $unwind: '$shops' },
-            { $group: { _id: null, total: { $sum: '$shops.subtotal' }, commission: { $sum: '$shops.commission' } } }
+            { $unwind: '$sellers' },
+            { $group: { _id: null, total: { $sum: '$sellers.subtotal' }, commission: { $sum: '$sellers.commission' } } }
         ])
     ])
     return {
@@ -256,9 +255,9 @@ const OrderService = {
     getOrder,
     trackOrder,
     updateStatus,
-    updateShopStatus,
-    getShopOrders,
-    getShopSummary,
+    updateSellerStatus,
+    getSellerOrders,
+    getSellerSummary,
     getSummary
 }
 

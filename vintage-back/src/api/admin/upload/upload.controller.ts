@@ -1,10 +1,11 @@
-import { Request, Response } from 'express'
 import { randomBytes } from 'crypto'
+import { Request, Response } from 'express'
 import { createWriteStream } from 'fs'
 import { mkdir, unlink } from 'fs/promises'
 import path from 'path'
 import config from '@root/config'
 import logger from '@root/loaders/logger'
+import { whiteVersion } from '@root/services/whiteBackground.service'
 
 /** Upload хийсэн файлууд /uploads/... замаар (loaders/express.ts) татагдана */
 export const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads')
@@ -81,7 +82,10 @@ export const uploadFile =
                 res.badRequest(new Error('Файл хоосон байна'))
                 return
             }
-            res.respondWithData({ url: `${config.host}/uploads/${kind}/${encodeURIComponent(fileName)}`, name, size })
+            const link = (f: string): string => `${config.host}/uploads/${kind}/${encodeURIComponent(f)}`
+            // Цагаан дэвсгэртэй хувилбар. Бүтэлгүйтвэл эх зураг (эх файл ямагт хадгалагдана)
+            const white = await whiteVersion(filePath)
+            res.respondWithData({ url: link(white ?? fileName), original_url: link(fileName), white_background: white !== null, name, size })
         } catch (error) {
             await unlink(filePath).catch((): void => undefined)
             if (error instanceof TooLargeError) {

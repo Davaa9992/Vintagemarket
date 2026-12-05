@@ -4,38 +4,38 @@ import {
     DELIVERY_FEE,
     DeliveryMethod,
     IOrderItem,
-    IShopOrder,
+    ISellerOrder,
     OrderStatus,
-    ShopOrderStatus
+    SellerOrderStatus
 } from '@root/interfaces'
 
 export interface OrderTotals {
-    shops: IShopOrder[]
+    sellers: ISellerOrder[]
     subtotal: number
     delivery_fee: number
     total: number
 }
 
 /**
- * Захиалгын барааг дэлгүүрээр нь бүлэглэж, дэлгүүр бүрийн дүн, хүргэлт,
- * 10% шимтгэл, худалдагчид олгох дүнг тооцно. Хүргэлтийн төлбөр худалдагчид бүтнээрээ очно
+ * Захиалгын барааг зарагчаар нь бүлэглэж, зарагч бүрийн дүн, хүргэлт,
+ * 10% шимтгэл, зарагчид олгох дүнг тооцно. Хүргэлтийн төлбөр зарагчид бүтнээрээ очно
  */
-function splitByShop(
-    items: Pick<IOrderItem, 'shop_id' | 'price' | 'quantity'>[],
+function splitBySeller(
+    items: Pick<IOrderItem, 'seller_id' | 'price' | 'quantity'>[],
     delivery: DeliveryMethod,
-    shopNames: Map<string, string>
+    sellerNames: Map<string, string>
 ): OrderTotals {
-    const byShop = new Map<string, number>()
+    const bySeller = new Map<string, number>()
     for (const item of items) {
-        const key = String(item.shop_id)
-        byShop.set(key, (byShop.get(key) ?? 0) + item.price * item.quantity)
+        const key = String(item.seller_id)
+        bySeller.set(key, (bySeller.get(key) ?? 0) + item.price * item.quantity)
     }
-    const shops: IShopOrder[] = [...byShop.entries()].map(([id, subtotal]) => {
+    const sellers: ISellerOrder[] = [...bySeller.entries()].map(([id, subtotal]) => {
         const commission = Math.round(subtotal * COMMISSION_RATE)
         const delivery_fee = delivery === 'ship' ? DELIVERY_FEE : 0
         return {
-            shop_id: new Types.ObjectId(id),
-            shop_name: shopNames.get(id) ?? '',
+            seller_id: new Types.ObjectId(id),
+            seller_name: sellerNames.get(id) ?? '',
             status: 'pending',
             subtotal,
             delivery_fee,
@@ -43,13 +43,13 @@ function splitByShop(
             payout: subtotal - commission + delivery_fee
         }
     })
-    const subtotal = shops.reduce((s, x) => s + x.subtotal, 0)
-    const delivery_fee = shops.reduce((s, x) => s + x.delivery_fee, 0)
-    return { shops, subtotal, delivery_fee, total: subtotal + delivery_fee }
+    const subtotal = sellers.reduce((s, x) => s + x.subtotal, 0)
+    const delivery_fee = sellers.reduce((s, x) => s + x.delivery_fee, 0)
+    return { sellers, subtotal, delivery_fee, total: subtotal + delivery_fee }
 }
 
-/** Худалдагч өөрийн хэсгийн төлөвийг ингэж л ахиулна */
-const SELLER_TRANSITIONS: Record<ShopOrderStatus, ShopOrderStatus[]> = {
+/** Зарагч өөрийн хэсгийн төлөвийг ингэж л ахиулна */
+const SELLER_TRANSITIONS: Record<SellerOrderStatus, SellerOrderStatus[]> = {
     pending: ['shipped', 'cancelled'],
     paid: ['shipped'],
     shipped: ['delivered'],
@@ -57,12 +57,12 @@ const SELLER_TRANSITIONS: Record<ShopOrderStatus, ShopOrderStatus[]> = {
     cancelled: []
 }
 
-function canSellerMove(from: ShopOrderStatus, to: ShopOrderStatus): boolean {
+function canSellerMove(from: SellerOrderStatus, to: SellerOrderStatus): boolean {
     return SELLER_TRANSITIONS[from].includes(to)
 }
 
-/** Дэлгүүрүүдийн хэсгийн төлөвөөс нийт захиалгын төлөвийг гаргана */
-function overallStatus(current: OrderStatus, parts: ShopOrderStatus[]): OrderStatus {
+/** Зарагчдын хэсгийн төлөвөөс нийт захиалгын төлөвийг гаргана */
+function overallStatus(current: OrderStatus, parts: SellerOrderStatus[]): OrderStatus {
     const live = parts.filter((s) => s !== 'cancelled')
     if (!live.length) return 'cancelled'
     if (live.every((s) => s === 'delivered')) return 'completed'
@@ -70,4 +70,4 @@ function overallStatus(current: OrderStatus, parts: ShopOrderStatus[]): OrderSta
     return current === 'shipped' || current === 'completed' ? 'paid' : current
 }
 
-export default { splitByShop, canSellerMove, overallStatus }
+export default { splitBySeller, canSellerMove, overallStatus }

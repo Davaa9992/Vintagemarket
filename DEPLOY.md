@@ -17,7 +17,7 @@ mkdir -p /opt/vintage && cd /opt/vintage
 # ... файлуудаа энд хуулна (scp эсвэл git clone)
 
 cp .env.production.example .env
-nano .env            # DOMAIN, JWT_SECRET (openssl rand -hex 32), ADMIN_PHONE, ADMIN_PASSWORD
+nano .env            # DOMAIN, JWT_SECRET (openssl rand -hex 32), ADMIN_PHONE, ADMIN_PASSWORD, SMS_PROVIDER=http, SMS_API_URL, SMS_API_KEY, SMS_SENDER (SMS кодод. Тохируулахгүй бол код зөвхөн backend-ийн лог дээр гарна)
 
 docker compose -f docker-compose.prod.yml up --build -d
 docker compose -f docker-compose.prod.yml run --rm back node dist/src/scripts/seed.js
@@ -28,7 +28,7 @@ docker compose -f docker-compose.prod.yml run --rm back node dist/src/scripts/se
 ## 3. Шалгах
 - `https://<домэйн>/status` → backend ажиллаж байна
 - Админаар нэвтрэх: `https://<домэйн>/login` (ADMIN_PHONE / ADMIN_PASSWORD)
-- Шинэ худалдагч: бүртгүүлээд `/seller` дээр дэлгүүрээ нээнэ
+- Бараа зарах: бүртгүүлээд `/seller/products/new` дээр шууд бараагаа нэмнэ
 
 ## 4. Өдөр тутам
 ```bash
@@ -42,4 +42,4 @@ docker compose -f docker-compose.prod.yml exec -T mongo mongodump --archive --gz
 Зураг `uploads` volume-д, өгөгдөл `mongo-data` volume-д хадгалагдана. Сервер устгахаас өмнө нөөцөө татаж аваарай.
 
 ## Одоогоор байхгүй
-QPay (захиалга "pending" төлөвтэй үүснэ, бэлэн/дансаар төлнө), SMS баталгаажуулалт, админы дэлгэц, бараа засах.
+QPay (захиалга "pending" төлөвтэй үүснэ, бэлэн/дансаар төлнө), захиалгын SMS мэдэгдэл. SMS код (бүртгэл, нууц үг сэргээх) бий, гэхдээ SMS нийлүүлэгч тохируулах хэрэгтэй.

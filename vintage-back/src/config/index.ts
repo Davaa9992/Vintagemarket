@@ -1,3 +1,4 @@
+import path from 'path'
 import logger from '@root/loaders/logger'
 
 // Set the NODE_ENV to 'development' by default
@@ -51,6 +52,20 @@ const config = {
     cookie: {
         secure: process.env.COOKIE_SECURE === 'true',
         maxAgeMS: 30 * 24 * 60 * 60 * 1000
+    },
+
+    /** Барааны зургийг цагаан дэвсгэртэй болгох загвар (services/whiteBackground.service.ts) */
+    whiteBackground: {
+        model: path.resolve(process.cwd(), process.env.WHITE_BG_MODEL || 'models/u2net.onnx'),
+        timeoutMS: parseInt(process.env.WHITE_BG_TIMEOUT_MS, 10) || 30000
+    },
+
+    /** SMS (services/sms.service.ts). console: лог дээр бичнэ, http: SMS_API_URL руу илгээнэ */
+    sms: {
+        provider: process.env.SMS_PROVIDER === 'http' ? 'http' : 'console',
+        url: process.env.SMS_API_URL,
+        key: process.env.SMS_API_KEY,
+        sender: process.env.SMS_SENDER
     },
 
     /** Анхны админ (scripts/seed.ts) */

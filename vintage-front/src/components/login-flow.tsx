@@ -75,6 +75,12 @@ export function LoginFlow({ next }: { next: string }) {
             {t.password}
             <input className="field" name="password" type="password" autoComplete="current-password" minLength={8} required autoFocus />
           </label>
+          <Link
+            href={`/forgot-password?next=${encodeURIComponent(next)}&phone=${clean(phone)}`}
+            className="-mt-1 self-end text-sm font-semibold text-accent-dark underline"
+          >
+            {t.forgotPassword}
+          </Link>
           {state.error && (
             <p role="alert" className="rounded-lg bg-brick-soft px-4 py-3 text-sm font-semibold text-brick-ink">
               {state.error}
