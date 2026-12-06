@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Vintage Mongolia</string>
+    <string name="title_activity_main">Vintage Mongolia</string>
+    <string name="package_name">mn.vintage.app</string>
+    <string name="custom_url_scheme">mn.vintage.app</string>
+</resources>
