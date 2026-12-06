@@ -2,3 +2,5 @@ node_modules
 .next
 .env*
 !.env.example
+# Android app (Capacitor) сайтын image-д хэрэггүй
+android

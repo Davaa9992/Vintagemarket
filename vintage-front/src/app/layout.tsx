@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { LangProvider } from "@/components/lang-provider";
+import { Pwa } from "@/components/pwa";
 import { getDict } from "@/lib/lang";
 import "./globals.css";
 
@@ -23,6 +24,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: "Vintage Mongolia", template: "%s · Vintage Mongolia" },
     description: t.footerAbout,
+    applicationName: "Vintage Mongolia",
+    // iPhone: нүүр дэлгэцэнд нэмсэн үед бүтэн дэлгэцээр, өөрийн нэр, дүрстэй нээгдэнэ
+    appleWebApp: { capable: true, title: "Vintage", statusBarStyle: "default" },
+    icons: { apple: "/icons/apple-touch-icon.png" },
+    formatDetection: { telephone: false },
   };
 }
 
@@ -35,6 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-screen">
         <LangProvider lang={lang}>
           {children}
+          <Pwa />
         </LangProvider>
       </body>
     </html>
