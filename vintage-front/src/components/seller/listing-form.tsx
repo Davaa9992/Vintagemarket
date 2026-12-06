@@ -234,6 +234,16 @@ export function ListingForm({
 
       {local && (
         <label className="label">
+          {t.brand}
+          <input className="field" name="brand" required maxLength={60} defaultValue={initial?.brand} aria-describedby="brand-hint" />
+          <span id="brand-hint" className="text-xs font-normal text-muted">
+            {t.brandHint}
+          </span>
+        </label>
+      )}
+
+      {local && (
+        <label className="label">
           {t.leadDays}
           <input
             className="field"

@@ -222,6 +222,7 @@ async function listingBody(token: string, form: FormData): Promise<{ body?: Reco
       measurements: [...extra, ...dims].slice(0, 12),
       ...text("size"),
       ...text("material"),
+      ...text("brand"),
       ...text("city"),
       ...text("district"),
       images,

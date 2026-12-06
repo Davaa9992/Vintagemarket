@@ -55,7 +55,11 @@ export function ProductCard({
         </Link>
         <div className="mt-0.5 flex items-baseline justify-between gap-2">
           <span className="text-[17px] font-semibold">{formatMNT(p.price)}</span>
-          {showSeller && p.seller.name && <span className="truncate text-xs text-muted">{p.seller.name}</span>}
+          {p.kind === "local" && p.brand ? (
+            <span className="truncate text-xs font-semibold text-muted">{p.brand}</span>
+          ) : (
+            showSeller && p.seller.name && <span className="truncate text-xs text-muted">{p.seller.name}</span>
+          )}
         </div>
       </div>
     </article>

@@ -75,6 +75,7 @@ export interface BackendProduct {
   seller_name?: string;
   kind?: string;
   lead_days?: number;
+  brand?: string;
   city?: string;
   district?: string;
   price: number;
@@ -123,6 +124,7 @@ export function mapProduct(p: BackendProduct, i = 0): Product {
     tone: i % 4,
     seller: { id: p.seller_id ?? "", name: p.seller_name ?? "", city: p.city || undefined, district: p.district || undefined },
     size: p.size || undefined,
+    brand: p.brand?.trim() || undefined,
     material: p.material || undefined,
     color: p.color || undefined,
     measurements: p.measurements ?? [],
@@ -151,6 +153,7 @@ export function filterProducts(list: Product[], q: ProductQuery): Product[] {
       (q.minPrice === undefined || p.price >= q.minPrice) &&
       (q.maxPrice === undefined || p.price <= q.maxPrice) &&
       (!q.seller || p.seller.id === q.seller) &&
+      (!q.brand || p.brand?.toLowerCase() === q.brand.toLowerCase()) &&
       (!needle || `${p.name} ${p.era} ${p.description}`.toLowerCase().includes(needle)),
   );
   if (q.sort === "low") out = [...out].sort((a, b) => a.price - b.price);
@@ -166,6 +169,7 @@ function toSearch(q: ProductQuery): string {
   if (q.decades?.length) s.set("era", q.decades.join(","));
   if (q.seller) s.set("seller", q.seller);
   if (q.kind) s.set("kind", q.kind);
+  if (q.brand) s.set("brand", q.brand);
   if (q.q?.trim()) s.set("search", q.q.trim());
   if (q.minPrice !== undefined) s.set("min_price", String(q.minPrice));
   if (q.maxPrice !== undefined) s.set("max_price", String(q.maxPrice));
@@ -262,6 +266,31 @@ export const getCategories = cache(async (kind: ProductKind | "all" = "vintage")
     return [];
   }
 });
+
+export interface BrandCount {
+  brand: string;
+  count: number;
+}
+
+/** Монгол бүтээгдэхүүний брэндүүд (дэлгүүргүй: брэндээр ангилна), барааны тоотой */
+export async function getBrands(kind: ProductKind = "local"): Promise<BrandCount[]> {
+  if (!hasBackend) {
+    const m = new Map<string, BrandCount>();
+    for (const p of PRODUCTS)
+      if (p.kind === kind && p.brand && p.status === "available") {
+        const k = p.brand.toLowerCase();
+        m.set(k, { brand: m.get(k)?.brand ?? p.brand, count: (m.get(k)?.count ?? 0) + 1 });
+      }
+    return [...m.values()].sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand));
+  }
+  try {
+    return await apiGet<BrandCount[]>(`/product/brands?kind=${kind}`);
+  } catch (e) {
+    unstable_rethrow(e);
+    console.error("[api] brands:", e);
+    return [];
+  }
+}
 
 // ---- Миний бараа, борлуулалт (token шаардлагатай, server талаас) ----
 

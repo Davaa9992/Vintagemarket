@@ -324,6 +324,9 @@ const mn = {
   leadDays: "Хийх хугацаа (хоног)",
   leadDaysHint: "Бэлэн байгаа бол 0. Захиалгаар хийх бол хэдэн хоногт хийж илгээхийг бичнэ.",
   sellLocal: "Бүтээгдэхүүнээ зарах",
+  brand: "Брэнд",
+  brands: "Брэнд",
+  brandHint: "Бараа тань энэ брэндээр ангилагдана. Дэлгүүр нээх шаардлагагүй.",
   catKind: "Төрөл",
   catKindHint: "Үүсгэсний дараа солих боломжгүй",
 };
@@ -645,6 +648,9 @@ const en: Dict = {
   leadDays: "Lead time (days)",
   leadDaysHint: "0 if it is ready to ship. Otherwise, how many days you need to make it.",
   sellLocal: "Sell your products",
+  brand: "Brand",
+  brands: "Brands",
+  brandHint: "Your products are grouped under this brand. No shop needed.",
   catKind: "Type",
   catKindHint: "Can't be changed later",
 };

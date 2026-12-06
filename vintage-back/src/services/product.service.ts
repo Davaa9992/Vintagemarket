@@ -16,6 +16,8 @@ export interface ProductFilter {
     /** зарагчийн өөрийн бараа (нийтлэгдээгүйг ч оруулна) */
     seller_id?: Types.ObjectId
     search?: string
+    /** Брэнд (том жижиг үсэг ялгахгүй, яг тэнцүү) */
+    brand?: string
     size?: string
     min_price?: number
     max_price?: number
@@ -73,6 +75,7 @@ const getProducts = async (pagination: IPagination, f: ProductFilter) => {
         const no = parseSerial(f.search, 'B')
         filter.$or = [{ name: re }, { brand: re }, { era: re }, { description: re }, ...(no ? [{ number: no }] : [])]
     }
+    if (f.brand) filter.brand = new RegExp(`^${FormatHelpers.escapeRegex(f.brand)}$`, 'i')
     if (f.size) filter.size = new RegExp(`^${FormatHelpers.escapeRegex(f.size)}$`, 'i')
     if (f.min_price !== undefined || f.max_price !== undefined) {
         filter.price = {}
@@ -89,6 +92,29 @@ const getProducts = async (pagination: IPagination, f: ProductFilter) => {
         Product.countDocuments(filter)
     ])
     return { items, pagination: { ...pagination, total, total_page: Math.ceil(total / pagination.limit) } }
+}
+
+/**
+ * Нийтэд харагдах брэндүүд, барааны тоотой (дэлгүүр байхгүй: үйлдвэрлэгчийн бараа брэндээр ангилагдана).
+ * Том жижиг үсгийн ялгааг нэгтгэнэ
+ */
+const getBrands = async (kind: ProductKind = 'local') => {
+    const rows = await Product.aggregate<{ _id: string; brand: string; count: number }>([
+        {
+            $match: {
+                ...kindFilter(kind),
+                published: 1,
+                status: { $ne: 'sold' },
+                brand: { $type: 'string', $ne: '' },
+                seller_id: { $nin: await blockedSellerIds() },
+                category_id: { $nin: await CategoryService.hiddenIds() }
+            }
+        },
+        { $group: { _id: { $toLower: '$brand' }, brand: { $first: '$brand' }, count: { $sum: 1 } } },
+        { $sort: { count: -1, brand: 1 } },
+        { $limit: 200 }
+    ])
+    return rows.map((r) => ({ brand: r.brand, count: r.count }))
 }
 
 /** id эсвэл slug-аар. Нийтэд зөвхөн нийтлэгдсэн, хаагдаагүй зарагчийн бараа */
@@ -141,6 +167,6 @@ const updateProduct = async (id: Types.ObjectId, data: Partial<IProduct>) => {
 const deleteProduct = async (id: Types.ObjectId): Promise<boolean> =>
     (await Product.deleteOne({ _id: id, status: 'available' })).deletedCount > 0
 
-const ProductService = { getProducts, getProduct, findOwned, createProduct, updateProduct, deleteProduct }
+const ProductService = { getProducts, getBrands, getProduct, findOwned, createProduct, updateProduct, deleteProduct }
 
 export default ProductService

@@ -74,6 +74,14 @@ export default async function ProductPage({ params }: { params: Params }) {
               <span className="text-[34px] font-semibold">{formatMNT(p.price)}</span>
               {!local && <span className="text-[13px] text-muted">{t.oneOfAKind}</span>}
             </div>
+            {local && p.brand && (
+              <span className="text-sm">
+                {t.brand}:{" "}
+                <Link href={`/local?brand=${encodeURIComponent(p.brand)}`} className="font-semibold text-accent-dark underline">
+                  {p.brand}
+                </Link>
+              </span>
+            )}
             {p.number && (
               <span className="text-[13px] text-muted">
                 {t.productNo}: <span className="font-mono text-ink">{serialNo("B", p.number)}</span>

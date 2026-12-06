@@ -149,6 +149,10 @@ const productMiddleware = (req: Request, res: Response, next: NextFunction): voi
         res.badRequest(new Error(`Он үе буруу (${PRODUCT_DECADES.join(', ')})`))
         return
     }
+    if (data.brand !== undefined && (typeof data.brand !== 'string' || data.brand.length > 60)) {
+        res.badRequest(new Error('Брэнд 60 тэмдэгт хүртэл'))
+        return
+    }
     if (data.lead_days !== undefined && data.lead_days !== null && !(Number.isInteger(data.lead_days) && data.lead_days >= 0 && data.lead_days <= MAX_LEAD_DAYS)) {
         res.badRequest(new Error(`Хийх хугацаа 0-${MAX_LEAD_DAYS} хоног байна`))
         return

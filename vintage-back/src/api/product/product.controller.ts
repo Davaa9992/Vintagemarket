@@ -37,6 +37,7 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
             decade: list(q.era ?? q.decade),
             seller: q.seller && FormatHelpers.isObjectId(q.seller) ? new Types.ObjectId(q.seller) : undefined,
             search: q.search?.trim(),
+            brand: q.brand?.trim().slice(0, 60) || undefined,
             size: q.size?.trim(),
             min_price: num(q.min_price),
             max_price: num(q.max_price),
@@ -46,6 +47,16 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
             kind: PRODUCT_KINDS.includes(q.kind as ProductKind) ? (q.kind as ProductKind) : undefined
         })
         res.respondWithData(items, pagination)
+    } catch (error) {
+        logger.error(error)
+        res.internalError(error as Error)
+    }
+}
+
+/** /product/brands?kind=local|vintage — брэнд бүрийн барааны тоо */
+export const getBrands = async (req: Request, res: Response): Promise<void> => {
+    try {
+        res.respondWithData(await ProductService.getBrands(req.query.kind === 'vintage' ? 'vintage' : 'local'))
     } catch (error) {
         logger.error(error)
         res.internalError(error as Error)

@@ -85,6 +85,8 @@ export interface Product {
   tone: number;
   seller: ProductSeller;
   size?: string;
+  /** Брэнд: Монгол бүтээгдэхүүн дэлгүүргүй, брэндээр ангилагдана */
+  brand?: string;
   material?: string;
   color?: string;
   measurements: Measurement[];
@@ -164,6 +166,8 @@ export interface ProductQuery {
   sort?: "new" | "low" | "high";
   /** Зарагчийн id */
   seller?: string;
-  /** Хоосон бол хуучин бараа (дотоодын үйлдвэрлэл тусдаа хэсэгт) */
+  /** Брэндээр шүүх (яг тэнцүү, том жижиг үсэг ялгахгүй) */
+  brand?: string;
+  /** Хоосон бол хуучин бараа (Монгол бүтээгдэхүүн тусдаа хэсэгт) */
   kind?: ProductKind;
 }

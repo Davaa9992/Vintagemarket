@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductFilters, ActiveChips, SearchBox, SortSelect } from "@/components/product-filters";
 import { ProductCard, ProductGrid } from "@/components/product-card";
-import { getCategories, getProducts } from "@/lib/api";
+import { getBrands, getCategories, getProducts } from "@/lib/api";
 import { categoryLabel } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
 import type { ProductQuery } from "@/lib/types";
@@ -25,9 +25,11 @@ const num = (v: string | string[] | undefined) => {
 /** Дотоодын үйлдвэрлэл: Монголын үйлдвэрлэгч, урлаачдын шинэ бүтээгдэхүүн. Хуучин бараатай (/products) холилдохгүй, нөхцлийн шүүлтүүргүй */
 export default async function LocalPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const [{ lang, t }, categories] = await Promise.all([getDict(), getCategories("local")]);
+  const [{ lang, t }, categories, brands] = await Promise.all([getDict(), getCategories("local"), getBrands("local")]);
+  const brand = typeof sp.brand === "string" && sp.brand.trim() ? sp.brand.trim().slice(0, 60) : undefined;
   const query: ProductQuery = {
     kind: "local",
+    brand,
     categories: list(sp.category).filter((c) => categories.some((x) => x.slug === c)),
     minPrice: num(sp.min),
     maxPrice: num(sp.max),
@@ -37,7 +39,7 @@ export default async function LocalPage({ searchParams }: { searchParams: SP }) 
   const [products, all] = await Promise.all([getProducts(query), getProducts({ kind: "local" })]);
   const counts = Object.fromEntries(categories.map((c) => [c.slug, all.filter((p) => p.category === c.slug).length]));
   const one = query.categories?.length === 1 ? categories.find((c) => c.slug === query.categories?.[0]) : undefined;
-  const title = one ? categoryLabel(one, lang) : t.local;
+  const title = brand ? (brands.find((b) => b.brand.toLowerCase() === brand.toLowerCase())?.brand ?? brand) : one ? categoryLabel(one, lang) : t.local;
 
   return (
     <div className="container-vm pt-8">
@@ -46,7 +48,7 @@ export default async function LocalPage({ searchParams }: { searchParams: SP }) 
           {t.home}
         </Link>
         <span>/</span>
-        {one ? (
+        {one || brand ? (
           <>
             <Link href="/local" className="text-muted">
               {t.local}
@@ -76,7 +78,7 @@ export default async function LocalPage({ searchParams }: { searchParams: SP }) 
       </div>
 
       <div className="flex flex-wrap items-start gap-x-12 gap-y-6">
-        <ProductFilters categories={categories} counts={counts} grades={false} />
+        <ProductFilters categories={categories} counts={counts} grades={false} brands={brands} />
         <section aria-label={t.items} className="min-w-0 flex-[999_1_560px]">
           <ActiveChips categories={categories} />
           {products.length === 0 ? (
