@@ -35,9 +35,13 @@ export function ProductCard({
             ) : (
               <>
                 {isNew && <span className={`${pill} bg-fresh tracking-wide text-fresh-ink uppercase`}>{t.newBadge}</span>}
-                <span className={`${pill} inline-flex items-center bg-chip`}>
-                  <StarRating grade={p.grade} label={t.condition} word={GRADE_NAMES[lang][p.grade].short} size={11} />
-                </span>
+                {p.kind === "local" ? (
+                  <span className={`${pill} bg-olive-soft text-olive-ink`}>{t.localBadge}</span>
+                ) : (
+                  <span className={`${pill} inline-flex items-center bg-chip`}>
+                    <StarRating grade={p.grade} label={t.condition} word={GRADE_NAMES[lang][p.grade].short} size={11} />
+                  </span>
+                )}
               </>
             )}
           </span>

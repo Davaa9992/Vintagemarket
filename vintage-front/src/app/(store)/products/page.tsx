@@ -36,12 +36,13 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
     sort: sp.sort === "low" || sp.sort === "high" ? sp.sort : "new",
   };
   const savedOnly = sp.saved === "1";
-  const [products, all] = await Promise.all([getProducts(query), getProducts()]);
+  // Хадгалсан бараанд дотоодын үйлдвэрлэл ч орно. Бусад үед зөвхөн хуучин бараа (дотоодын үйлдвэрлэл /local-д тусдаа)
+  const [products, all, savedLocal] = await Promise.all([getProducts(query), getProducts(), savedOnly ? getProducts({ kind: "local" }) : []]);
   const counts = Object.fromEntries(categories.map((c) => [c.slug, all.filter((p) => p.category === c.slug).length]));
   const one = query.categories?.length === 1 ? categories.find((c) => c.slug === query.categories?.[0]) : undefined;
   const title = savedOnly ? t.favorites : one ? categoryLabel(one, lang) : t.allProducts;
 
-  const cards = products.map((p, i) => ({
+  const cards = [...products, ...savedLocal].map((p, i) => ({
     id: p.id,
     node: <ProductCard key={p.id} p={p} lang={lang} t={t} isNew={query.sort === "new" && i < 3} />,
   }));
@@ -65,6 +66,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
           )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          {query.q && (
+            <Link href={`/local?q=${encodeURIComponent(query.q)}`} className="text-sm font-semibold text-accent-dark underline">
+              “{query.q}” · {t.local} →
+            </Link>
+          )}
           <SearchBox />
           <SortSelect />
         </div>
@@ -74,7 +80,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
         <ProductFilters categories={categories} counts={counts} />
         <section aria-label={t.items} className="min-w-0 flex-[999_1_560px]">
           <ActiveChips categories={categories} />
-          {products.length === 0 ? (
+          {products.length === 0 && !savedOnly ? (
             <EmptyState title={t.noResults} hint={t.noResultsHint} cta={t.clearFilters} />
           ) : savedOnly ? (
             <SavedOnly cards={cards} empty={<EmptyState title={t.noResults} hint="" cta={t.allProducts} />} />

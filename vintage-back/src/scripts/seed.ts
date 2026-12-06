@@ -80,6 +80,7 @@ async function run(): Promise<void> {
     await mongoose.primary.asPromise()
     await seedAdmin()
     await CategoryService.ensureDefaults()
+    await CategoryService.ensureLocalDefaults()
     await seedProducts(await seedSellers())
     await mongoose.primary.close()
 }

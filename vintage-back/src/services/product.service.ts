@@ -1,9 +1,10 @@
-import { FilterQuery, Types } from 'mongoose'
+import { FilterQuery, Types, UpdateQuery } from 'mongoose'
 import { Category, Product, User } from '@root/models'
-import CategoryService, { VISIBLE } from './category.service'
-import { IPagination, IProduct } from '@root/interfaces'
+import CategoryService, { kindFilter, VISIBLE } from './category.service'
+import { IPagination, IProduct, ProductKind } from '@root/interfaces'
 import { FormatHelpers } from '@root/utils'
 import { parseSerial } from '@root/utils/serialNo'
+import { splitByKind } from '@root/utils/productKind'
 
 export interface ProductFilter {
     /** ангиллын slug, таслалаар олныг: "home,electronics" */
@@ -22,7 +23,13 @@ export interface ProductFilter {
     /** Админ бол нийтлэгдээгүй, зарагдсан барааг ч харна */
     admin?: boolean
     status?: string
+    /**
+     * vintage | local. Нийтэд хоосон бол vintage: дотоодын үйлдвэрлэл хуучин бараатай холилдохгүй.
+     * Зарагч, админд хоосон бол бүгд
+     */
+    kind?: ProductKind
 }
+
 
 const SORTS: Record<string, Record<string, 1 | -1>> = {
     newest: { createdAt: -1 },
@@ -38,6 +45,8 @@ const blockedSellerIds = async (): Promise<Types.ObjectId[]> =>
 
 const getProducts = async (pagination: IPagination, f: ProductFilter) => {
     const filter: FilterQuery<IProduct> = {}
+    const kind: ProductKind | undefined = f.kind ?? (f.seller_id || f.admin ? undefined : 'vintage')
+    if (kind) Object.assign(filter, kindFilter(kind))
     if (f.seller_id) {
         filter.seller_id = f.seller_id
         if (f.status) filter.status = f.status
@@ -50,7 +59,9 @@ const getProducts = async (pagination: IPagination, f: ProductFilter) => {
     } else if (f.status) filter.status = f.status
     if (f.category?.length) {
         const visibleOnly = !f.admin && !f.seller_id ? VISIBLE : {}
-        const categories = await Category.find({ slug: { $in: f.category }, ...visibleOnly }).select('_id').lean()
+        const categories = await Category.find({ slug: { $in: f.category }, ...visibleOnly, ...(kind ? kindFilter(kind) : {}) })
+            .select('_id')
+            .lean()
         if (!categories.length) return { items: [] as IProduct[], pagination: { ...pagination, total: 0, total_page: 0 } }
         filter.category_id = { $in: categories.map((c) => c._id) }
     }
@@ -103,12 +114,26 @@ const uniqueSlug = async (name: string, exceptId?: Types.ObjectId): Promise<stri
     return slug
 }
 
-const createProduct = async (data: Partial<IProduct>) =>
-    (await Product.create({ ...data, slug: await uniqueSlug(data.name) })).toObject()
+const createProduct = async (data: Partial<IProduct>) => {
+    const kind = (await CategoryService.kindOf(data.category_id)) ?? 'vintage'
+    const { set } = splitByKind(data, kind)
+    if (kind === 'vintage' && !set.grade) set.grade = 'B'
+    return (await Product.create({ ...set, slug: await uniqueSlug(data.name) })).toObject()
+}
 
 const updateProduct = async (id: Types.ObjectId, data: Partial<IProduct>) => {
-    const update: Partial<IProduct> = { ...data }
-    if (data.name) update.slug = await uniqueSlug(data.name, id)
+    // Ангилал солигдвол шинэ ангиллын төрлөөр, үгүй бол одоогийн төрлөөр
+    const kind =
+        (data.category_id && (await CategoryService.kindOf(data.category_id))) ||
+        ((await Product.findById(id).select('kind').lean())?.kind === 'local' ? 'local' : 'vintage')
+    const { set, unset } = splitByKind(data, kind)
+    if (data.name) set.slug = await uniqueSlug(data.name, id)
+    // Дотоодын бараанаас хуучин бараа руу шилжвэл зэрэглэлгүй үлдэхгүй
+    if (kind === 'vintage' && data.category_id && !set.grade) {
+        const current = await Product.findById(id).select('grade').lean()
+        if (!current?.grade) set.grade = 'B'
+    }
+    const update: UpdateQuery<IProduct> = { $set: set, $unset: Object.fromEntries(unset.map((k) => [k, 1])) }
     return Product.findByIdAndUpdate(id, update, { new: true, runValidators: true }).lean()
 }
 

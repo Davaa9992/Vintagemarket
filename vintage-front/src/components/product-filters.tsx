@@ -32,7 +32,8 @@ function useParams() {
   return { sp, get, push, toggle };
 }
 
-export function ProductFilters({ categories, counts }: { categories: Category[]; counts: Record<string, number> }) {
+/** grades=false: дотоодын бараанд нөхцлийн шүүлтүүр байхгүй (бүгд шинэ) */
+export function ProductFilters({ categories, counts, grades: showGrades = true }: { categories: Category[]; counts: Record<string, number>; grades?: boolean }) {
   const { lang, t } = useLang();
   const { sp, get, push, toggle } = useParams();
   const [open, setOpen] = useState(false);
@@ -85,6 +86,7 @@ export function ProductFilters({ categories, counts }: { categories: Category[];
             </label>
           ))}
         </fieldset>
+        {showGrades && (
         <fieldset className={fs}>
           <legend className={legend}>{t.condition}</legend>
           {GRADES.map((g) => (
@@ -95,6 +97,7 @@ export function ProductFilters({ categories, counts }: { categories: Category[];
             </label>
           ))}
         </fieldset>
+        )}
         <fieldset className={fs}>
           <legend className={legend}>{t.price}</legend>
           <form action={applyPrice} className="flex flex-col gap-2.5" key={`${sp.get("min")}-${sp.get("max")}`}>

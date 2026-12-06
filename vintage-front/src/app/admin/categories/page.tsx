@@ -58,7 +58,10 @@ export default async function AdminCategories({ searchParams }: { searchParams: 
                     </span>
                   </span>
                 </td>
-                <td className={`${td} font-mono text-xs`}>{c.slug}</td>
+                <td className={`${td} font-mono text-xs`}>
+                  {c.slug}
+                  {c.kind === "local" && <span className="mt-1 block font-sans font-bold text-olive-ink">{t.local}</span>}
+                </td>
                 <td className={td}>{c.position ?? "—"}</td>
                 <td className={`${td} whitespace-nowrap`} title={t.catCountNote}>
                   {c.count ?? 0} / {c.total}

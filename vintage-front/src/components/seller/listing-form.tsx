@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { createListingAction, updateListingAction, uploadPhotoAction } from "@/lib/actions";
 import { COMMISSION, formatMNT } from "@/lib/format";
 import { categoryLabel, GRADE_NAMES, productCategoryName } from "@/lib/i18n";
-import type { Category, CategorySlug, Grade, Product } from "@/lib/types";
+import type { Category, CategorySlug, Grade, Product, ProductKind } from "@/lib/types";
 import { CloseIcon, PlusIcon } from "../icons";
 import { useLang } from "../lang-provider";
 import { StarRating } from "../star-rating";
@@ -22,22 +22,33 @@ export function ListingForm({
   categories,
   initial,
   location,
+  initialKind = "vintage",
 }: {
   live?: boolean;
-  /** Сайтад харагдах ангиллууд (админ удирдана) */
+  /** Сайтад харагдах ангиллууд (хуучин бараа + дотоодын үйлдвэрлэл, админ удирдана) */
   categories: Category[];
   initial?: Product;
+  /** Шинэ бараанд урьдчилан сонгох төрөл (/seller/products/new?kind=local) */
+  initialKind?: ProductKind;
   /** Профайл дахь байршил: урьдчилан бөглөнө */
   location?: { city?: string; district?: string };
 }) {
   const { lang, t } = useLang();
   const [grade, setGrade] = useState<Grade>(initial?.grade ?? "B");
-  const [category, setCategory] = useState<CategorySlug>(initial?.category ?? categories[0]?.slug ?? "");
+  // Хуучин бараа эсвэл дотоодын үйлдвэрлэл: ангиллын жагсаалт, асуух талбарууд өөр
+  const [kind, setKind] = useState<ProductKind>(initial?.kind ?? initialKind);
+  const ofKind = (k: ProductKind) => categories.filter((c) => (c.kind ?? "vintage") === k);
+  const [category, setCategory] = useState<CategorySlug>(initial?.category ?? ofKind(kind)[0]?.slug ?? "");
+  const local = kind === "local";
   // Засах бараа нуусан ангилалд байвал тэр ангиллыг сонголтод үлдээнэ (өөр ангилал руу шилжүүлж болно)
   const options =
-    initial && !categories.some((c) => c.slug === initial.category)
-      ? [...categories.map((c) => ({ slug: c.slug, label: categoryLabel(c, lang) })), { slug: initial.category, label: productCategoryName(initial, lang) }]
-      : categories.map((c) => ({ slug: c.slug, label: categoryLabel(c, lang) }));
+    initial && initial.kind === kind && !categories.some((c) => c.slug === initial.category)
+      ? [...ofKind(kind).map((c) => ({ slug: c.slug, label: categoryLabel(c, lang) })), { slug: initial.category, label: productCategoryName(initial, lang) }]
+      : ofKind(kind).map((c) => ({ slug: c.slug, label: categoryLabel(c, lang) }));
+  const chooseKind = (k: ProductKind) => {
+    setKind(k);
+    setCategory(initial && initial.kind === k ? initial.category : (ofKind(k)[0]?.slug ?? ""));
+  };
   const [price, setPrice] = useState(initial ? String(initial.price) : "");
   // file-гүй нь аль хэдийн хадгалагдсан зураг
   const [photos, setPhotos] = useState<{ file?: File; url: string; busy?: boolean; white?: boolean }[]>(() => (initial?.images ?? []).map((url) => ({ url })));
@@ -46,7 +57,7 @@ export function ListingForm({
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
-  const sized = SIZED_CATEGORIES.includes(category);
+  const sized = local || SIZED_CATEGORIES.includes(category);
   const processing = photos.some((p) => p.busy);
   const n = Number(price.replace(/\D/g, "")) || 0;
 
@@ -169,6 +180,22 @@ export function ListingForm({
         )}
       </fieldset>
 
+      <fieldset>
+        <legend className="mb-2 text-[13px] font-semibold">{t.listingKind}</legend>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {(["vintage", "local"] as const).map((k) => (
+            <label
+              key={k}
+              className={`flex cursor-pointer flex-col gap-1 rounded-lg border px-3.5 py-3 has-focus-visible:outline-2 has-focus-visible:outline-accent ${k === kind ? "border-accent bg-accent-soft" : "border-edge bg-field hover:border-ink"}`}
+            >
+              <input type="radio" name="kind" value={k} checked={k === kind} onChange={() => chooseKind(k)} className="sr-only" />
+              <span className="text-sm font-bold">{k === "local" ? t.kindLocal : t.kindVintage}</span>
+              <span className="text-xs text-muted">{k === "local" ? t.kindLocalHint : t.kindVintageHint}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <label className="label">
         {t.listingName}
         <input className="field" name="name" required maxLength={120} defaultValue={initial?.name} />
@@ -186,6 +213,7 @@ export function ListingForm({
         {initial && <input type="hidden" name="initial_category" value={initial.category} />}
       </label>
 
+      {!local && (
       <fieldset>
         <legend className="mb-2 text-[13px] font-semibold">{t.condition}</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -202,6 +230,27 @@ export function ListingForm({
         </div>
         <p className="mt-2 text-xs text-muted">{GRADE_NAMES[lang][grade].desc}</p>
       </fieldset>
+      )}
+
+      {local && (
+        <label className="label">
+          {t.leadDays}
+          <input
+            className="field"
+            name="lead_days"
+            type="number"
+            min={0}
+            max={120}
+            step={1}
+            inputMode="numeric"
+            defaultValue={initial?.leadDays ?? 0}
+            aria-describedby="lead-days-hint"
+          />
+          <span id="lead-days-hint" className="text-xs font-normal text-muted">
+            {t.leadDaysHint}
+          </span>
+        </label>
+      )}
 
       <label className="label">
         {t.price}
@@ -220,11 +269,11 @@ export function ListingForm({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="label">
             {t.size} ({t.optional})
-            <input className="field" name="size" maxLength={60} defaultValue={initial?.size} placeholder={category === "clothing" ? "M, 42" : "60 × 40 см"} />
+            <input className="field" name="size" maxLength={60} defaultValue={initial?.size} placeholder={category === "clothing" || local ? "M, 42" : "60 × 40 см"} />
           </label>
           <label className="label">
-            {t.material} ({t.optional})
-            <input className="field" name="material" maxLength={60} defaultValue={initial?.material} />
+            {t.material} {local ? "" : `(${t.optional})`}
+            <input className="field" name="material" maxLength={60} required={local} defaultValue={initial?.material} />
           </label>
         </div>
       )}

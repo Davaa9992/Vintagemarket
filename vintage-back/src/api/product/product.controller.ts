@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
 import { Types } from 'mongoose'
 import logger from '@root/loaders/logger'
-import { IProduct } from '@root/interfaces'
+import { IProduct, PRODUCT_KINDS, ProductKind } from '@root/interfaces'
 import { User } from '@root/models'
 import { CategoryService, ProductService } from '@root/services'
 import { FormatHelpers } from '@root/utils'
@@ -25,7 +25,8 @@ const list = (v: unknown): string[] | undefined => {
 
 /**
  * ?category=home,electronics&grade=A,B&seller=<userId>&search=&size=M
- * &min_price=&max_price=&sort=newest|price_asc|price_desc&page=&limit=
+ * &min_price=&max_price=&sort=newest|price_asc|price_desc&kind=vintage|local&page=&limit=
+ * kind хоосон бол нийтэд зөвхөн хуучин бараа (дотоодын үйлдвэрлэл тусдаа)
  */
 export const getProducts = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -41,7 +42,8 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
             max_price: num(q.max_price),
             sort: q.sort as 'newest',
             admin: isAdmin(req),
-            status: q.status
+            status: q.status,
+            kind: PRODUCT_KINDS.includes(q.kind as ProductKind) ? (q.kind as ProductKind) : undefined
         })
         res.respondWithData(items, pagination)
     } catch (error) {
@@ -68,7 +70,7 @@ export const getProduct = async (req: Request, res: Response): Promise<void> => 
 /** Зарагч оруулж болох талбарууд (seller_id-г биеэс авахгүй) */
 const FIELDS: (keyof IProduct)[] = [
     'name', 'description', 'category_id', 'price', 'size', 'brand', 'era', 'decade', 'material', 'color',
-    'grade', 'grade_note', 'measurements', 'images', 'quantity', 'status', 'published', 'city', 'district'
+    'grade', 'grade_note', 'measurements', 'images', 'quantity', 'status', 'published', 'city', 'district', 'lead_days'
 ]
 
 export const readBody = (body: Partial<IProduct>): Partial<IProduct> => {

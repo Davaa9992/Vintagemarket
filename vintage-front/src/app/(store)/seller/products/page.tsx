@@ -133,7 +133,11 @@ export default async function SellerProducts({ searchParams }: { searchParams: S
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">{productCategoryName(p, lang)}</td>
                     <td className="px-4 py-3">
-                      <StarRating grade={p.grade} label={t.condition} word={GRADE_NAMES[lang][p.grade].short} size={13} />
+                      {p.kind === "local" ? (
+                        <span className="text-xs font-bold whitespace-nowrap text-olive-ink">{t.local}</span>
+                      ) : (
+                        <StarRating grade={p.grade} label={t.condition} word={GRADE_NAMES[lang][p.grade].short} size={13} />
+                      )}
                     </td>
                     <td className="px-4 py-3 font-bold whitespace-nowrap">{formatMNT(p.price)}</td>
                     <td className="px-4 py-3">

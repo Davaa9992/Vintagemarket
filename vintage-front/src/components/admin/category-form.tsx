@@ -82,6 +82,20 @@ export function CategoryForm({ initial }: { initial?: AdminCategory }) {
           </span>
         </label>
         <label className="label">
+          {t.catKind}
+          {initial ? (
+            <input className="field text-muted" value={initial.kind === "local" ? t.local : t.kindVintage} readOnly aria-readonly />
+          ) : (
+            <select className="field" name="kind" defaultValue="vintage" aria-describedby="cat-kind-hint">
+              <option value="vintage">{t.kindVintage}</option>
+              <option value="local">{t.local}</option>
+            </select>
+          )}
+          <span id="cat-kind-hint" className="text-xs font-normal text-muted">
+            {t.catKindHint}
+          </span>
+        </label>
+        <label className="label">
           {t.catOrder}
           <input className="field" name="position" type="number" min={0} max={9999} step={1} defaultValue={initial?.position} inputMode="numeric" />
         </label>

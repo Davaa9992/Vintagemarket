@@ -5,7 +5,9 @@ import {
     ORDER_STATUSES,
     PAYMENT_METHODS,
     PRODUCT_DECADES,
+    MAX_LEAD_DAYS,
     PRODUCT_GRADES,
+    PRODUCT_KINDS,
     PRODUCT_STATUSES,
     SELLER_ORDER_STATUSES
 } from '@root/interfaces'
@@ -99,6 +101,16 @@ const categoryMiddleware = (req: Request, res: Response, next: NextFunction): vo
         res.badRequest(new Error('Дараалал 0-9999 бүхэл тоо байна'))
         return
     }
+    if (data.kind !== undefined) {
+        if (!isCreate) {
+            res.badRequest(new Error('Ангиллын төрлийг үүсгэсний дараа солих боломжгүй'))
+            return
+        }
+        if (!PRODUCT_KINDS.includes(data.kind)) {
+            res.badRequest(new Error(`Ангиллын төрөл буруу (${PRODUCT_KINDS.join(', ')})`))
+            return
+        }
+    }
     if (data.visible !== undefined && typeof data.visible !== 'boolean') {
         res.badRequest(new Error('visible нь true эсвэл false байна'))
         return
@@ -135,6 +147,10 @@ const productMiddleware = (req: Request, res: Response, next: NextFunction): voi
     }
     if (data.decade !== undefined && data.decade !== null && !PRODUCT_DECADES.includes(data.decade)) {
         res.badRequest(new Error(`Он үе буруу (${PRODUCT_DECADES.join(', ')})`))
+        return
+    }
+    if (data.lead_days !== undefined && data.lead_days !== null && !(Number.isInteger(data.lead_days) && data.lead_days >= 0 && data.lead_days <= MAX_LEAD_DAYS)) {
+        res.badRequest(new Error(`Хийх хугацаа 0-${MAX_LEAD_DAYS} хоног байна`))
         return
     }
     if (data.measurements !== undefined) {

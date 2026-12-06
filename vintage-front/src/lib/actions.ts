@@ -176,8 +176,8 @@ export async function uploadPhotoAction(form: FormData): Promise<{ url?: string;
 async function listingBody(token: string, form: FormData): Promise<{ body?: Record<string, unknown>; error?: string }> {
   const category = String(form.get("category") ?? "");
   if (!category) return { error: "Ангилал сонгоно уу" };
-  // /category нь зөвхөн харагдах ангиллыг буцаана
-  const categories = await apiFetch<{ _id: string; slug: string }[]>("/category");
+  // /category нь зөвхөн харагдах ангиллыг буцаана (kind=all: хуучин бараа + дотоодын үйлдвэрлэл)
+  const categories = await apiFetch<{ _id: string; slug: string }[]>("/category?kind=all");
   const category_id = categories.find((c) => c.slug === category)?._id;
   // Засварт: одоогийн ангилал нь нуугдсан бол хэвээр үлдээнэ (category_id илгээхгүй)
   if (!category_id && category !== String(form.get("initial_category") ?? "")) return { error: "Ангилал олдсонгүй" };
@@ -213,7 +213,10 @@ async function listingBody(token: string, form: FormData): Promise<{ body?: Reco
     body: {
       name: String(form.get("name") ?? "").trim(),
       category_id,
-      grade: String(form.get("grade") ?? "B"),
+      // Дотоодын үйлдвэрлэл шинэ тул зэрэглэлгүй, оронд нь хийх хугацаа (backend ангиллаас төрлийг тогтооно)
+      ...(form.get("kind") === "local"
+        ? { lead_days: Math.min(120, Math.max(0, Math.round(num(form.get("lead_days")) ?? 0))) }
+        : { grade: String(form.get("grade") ?? "B") }),
       price: Math.round(num(form.get("price")?.toString().replace(/\D/g, "") ?? null) ?? 0),
       description: String(form.get("description") ?? "").trim(),
       measurements: [...extra, ...dims].slice(0, 12),
@@ -364,7 +367,9 @@ export async function adminCategorySaveAction(_: FormState, form: FormData): Pro
   if (!id) {
     const slug = text("slug");
     if (slug) body.slug = slug;
-    else if (!body.name_en) return { error: "Англи нэр эсвэл хаяг (slug)-ийг латинаар оруулна уу" };
+    // Төрлийг зөвхөн үүсгэхэд сонгоно
+    body.kind = form.get("kind") === "local" ? "local" : "vintage";
+    if (!slug && !body.name_en) return { error: "Англи нэр эсвэл хаяг (slug)-ийг латинаар оруулна уу" };
     return adminCategoryCall("/admin/category", "POST", body);
   }
   if (!/^[0-9a-f]{24}$/i.test(id)) return { error: "Ангилал олдсонгүй" };

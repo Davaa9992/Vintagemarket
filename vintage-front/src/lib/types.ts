@@ -24,6 +24,12 @@ export const HOME_HIDDEN_CATEGORIES: readonly string[] = ["accessories", "collec
 export const DECADES = ["old", "60", "70", "80", "90"] as const;
 export type Decade = (typeof DECADES)[number];
 
+/**
+ * Барааны төрөл: vintage = хуучин бараа, local = дотоодын дотоодын үйлдвэрлэл (үргэлж шинэ).
+ * Дотоодын үйлдвэрлэл тусдаа "Дотоодын үйлдвэрлэл" хэсэгт, хуучин бараатай холилдохгүй
+ */
+export type ProductKind = "vintage" | "local";
+
 export type ProductStatus = "available" | "reserved" | "sold" | "draft";
 
 export interface Category {
@@ -38,6 +44,8 @@ export interface Category {
   position?: number;
   /** Нийтэд харагдах барааны тоо */
   count?: number;
+  /** Хоосон бол vintage */
+  kind?: ProductKind;
 }
 
 /** Зарагч: бүртгэлтэй хувь хүн */
@@ -61,6 +69,9 @@ export interface Product {
   name: string;
   description: string;
   category: CategorySlug;
+  kind: ProductKind;
+  /** Дотоодын үйлдвэрлэл: захиалгаар хийх хугацаа (хоног). Хоосон эсвэл 0 = бэлэн байгаа */
+  leadDays?: number;
   /** Backend-ээс ирсэн ангиллын нэр (шинэ ангилалд) */
   categoryName?: { mn: string; en?: string };
   era: string;
@@ -153,4 +164,6 @@ export interface ProductQuery {
   sort?: "new" | "low" | "high";
   /** Зарагчийн id */
   seller?: string;
+  /** Хоосон бол хуучин бараа (дотоодын үйлдвэрлэл тусдаа хэсэгт) */
+  kind?: ProductKind;
 }

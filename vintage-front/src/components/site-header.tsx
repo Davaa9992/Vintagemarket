@@ -12,6 +12,8 @@ export async function SiteHeader({ lang, t }: { lang: Lang; t: Dict }) {
     { href: "/", label: t.homePage },
     { href: "/products", label: t.newIn },
     ...categories.map((c) => ({ href: `/products?category=${c.slug}`, label: categoryLabel(c, lang) })),
+    // Дотоодын үйлдвэрлэл: шинэ бүтээл тул хуучин барааны ангиллаас тусдаа
+    { href: "/local", label: t.local },
   ];
   return (
     <HeaderShell>
@@ -53,6 +55,12 @@ export async function SiteHeader({ lang, t }: { lang: Lang; t: Dict }) {
             {categoryLabel(c, lang)}
           </Link>
         ))}
+        <span aria-hidden className="text-line">
+          |
+        </span>
+        <Link href="/local" className="font-bold text-accent-dark">
+          {t.local}
+        </Link>
       </nav>
     </HeaderShell>
   );

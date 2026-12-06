@@ -1,6 +1,6 @@
 import mongoose, { Schema } from 'mongoose'
 import { nextNumber } from './counter.model'
-import { IProduct, PRODUCT_DECADES, PRODUCT_GRADES, PRODUCT_STATUSES } from '@root/interfaces'
+import { IProduct, PRODUCT_DECADES, PRODUCT_GRADES, PRODUCT_KINDS, PRODUCT_STATUSES, MAX_LEAD_DAYS } from '@root/interfaces'
 
 const measurementSchema = new Schema(
     {
@@ -21,6 +21,8 @@ const schema = new Schema<IProduct>(
         slug: { type: String, required: true, trim: true },
         description: { type: String, trim: true },
         category_id: { type: Schema.Types.ObjectId, ref: 'Category', required: true },
+        kind: { type: String, enum: PRODUCT_KINDS, default: 'vintage' },
+        lead_days: { type: Number, min: 0, max: MAX_LEAD_DAYS },
         price: { type: Number, required: true, min: 0 },
         size: { type: String, trim: true },
         brand: { type: String, trim: true },
@@ -28,7 +30,8 @@ const schema = new Schema<IProduct>(
         color: { type: String, trim: true },
         era: { type: String, trim: true },
         decade: { type: String, enum: PRODUCT_DECADES },
-        grade: { type: String, enum: PRODUCT_GRADES, default: 'B' },
+        // Дотоодын бараанд зэрэглэл байхгүй. Хуучин бараанд анхдагч B-г ProductService онооно
+        grade: { type: String, enum: PRODUCT_GRADES },
         grade_note: { type: String, trim: true },
         measurements: { type: [measurementSchema], default: [] },
         images: { type: [String], default: [] },
@@ -43,6 +46,7 @@ schema.index({ slug: 1 }, { unique: true })
 schema.index({ category_id: 1, published: 1, createdAt: -1 })
 schema.index({ seller_id: 1, createdAt: -1 })
 schema.index({ status: 1 })
+schema.index({ kind: 1, published: 1, createdAt: -1 })
 schema.index({ grade: 1, decade: 1 })
 schema.index({ number: 1 }, { unique: true, partialFilterExpression: { number: { $type: 'number' } } })
 
