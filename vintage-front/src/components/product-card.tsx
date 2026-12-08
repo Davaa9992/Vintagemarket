@@ -36,7 +36,9 @@ export function ProductCard({
               <>
                 {isNew && <span className={`${pill} bg-fresh tracking-wide text-fresh-ink uppercase`}>{t.newBadge}</span>}
                 {p.kind === "local" ? (
-                  <span className={`${pill} bg-olive-soft text-olive-ink`}>{t.localBadge}</span>
+                  <span className={`${pill} bg-olive-soft text-olive-ink`} title={t.localBadge}>
+                    {t.localCard}
+                  </span>
                 ) : (
                   <span className={`${pill} inline-flex items-center bg-chip`}>
                     <StarRating grade={p.grade} label={t.condition} word={GRADE_NAMES[lang][p.grade].short} size={11} />
