@@ -35,9 +35,15 @@ export function ProductCard({
             ) : (
               <>
                 {isNew && <span className={`${pill} bg-fresh tracking-wide text-fresh-ink uppercase`}>{t.newBadge}</span>}
-                <span className={`${pill} inline-flex items-center bg-chip`}>
-                  <StarRating grade={p.grade} label={t.condition} word={GRADE_NAMES[lang][p.grade].short} size={11} />
-                </span>
+                {p.kind === "local" ? (
+                  <span className={`${pill} bg-olive-soft text-olive-ink`} title={t.localBadge}>
+                    {t.localCard}
+                  </span>
+                ) : (
+                  <span className={`${pill} inline-flex items-center bg-chip`}>
+                    <StarRating grade={p.grade} label={t.condition} word={GRADE_NAMES[lang][p.grade].short} size={11} />
+                  </span>
+                )}
               </>
             )}
           </span>
@@ -51,7 +57,11 @@ export function ProductCard({
         </Link>
         <div className="mt-0.5 flex items-baseline justify-between gap-2">
           <span className="text-[17px] font-semibold">{formatMNT(p.price)}</span>
-          {showSeller && p.seller.name && <span className="truncate text-xs text-muted">{p.seller.name}</span>}
+          {p.kind === "local" && p.brand ? (
+            <span className="truncate text-xs font-semibold text-muted">{p.brand}</span>
+          ) : (
+            showSeller && p.seller.name && <span className="truncate text-xs text-muted">{p.seller.name}</span>
+          )}
         </div>
       </div>
     </article>

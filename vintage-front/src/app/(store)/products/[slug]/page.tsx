@@ -26,7 +26,9 @@ export default async function ProductPage({ params }: { params: Params }) {
   const p = await getProduct(slug);
   if (!p) notFound();
   const seller = p.seller;
-  const more = seller.id ? await getProducts({ seller: seller.id }) : [];
+  const local = p.kind === "local";
+  // Ижил төрлийн бараа л (дотоодын үйлдвэрлэл хуучин бараатай холилдохгүй)
+  const more = seller.id ? await getProducts({ seller: seller.id, kind: p.kind }) : [];
   const others = more.filter((x) => x.id !== p.id).slice(0, 4);
   const G = GRADE_NAMES[lang];
   const facts = [
@@ -42,7 +44,15 @@ export default async function ProductPage({ params }: { params: Params }) {
           {t.home}
         </Link>
         <span>/</span>
-        <Link href={`/products?category=${p.category}`} className="text-muted">
+        {local && (
+          <>
+            <Link href="/local" className="text-muted">
+              {t.local}
+            </Link>
+            <span>/</span>
+          </>
+        )}
+        <Link href={`${local ? "/local" : "/products"}?category=${p.category}`} className="text-muted">
           {productCategoryName(p, lang)}
         </Link>
         <span>/</span>
@@ -62,8 +72,16 @@ export default async function ProductPage({ params }: { params: Params }) {
             <h1 className="text-[clamp(36px,4vw,50px)] leading-[1.05] font-bold tracking-tight">{p.name}</h1>
             <div className="flex flex-wrap items-baseline gap-3.5">
               <span className="text-[34px] font-semibold">{formatMNT(p.price)}</span>
-              <span className="text-[13px] text-muted">{t.oneOfAKind}</span>
+              {!local && <span className="text-[13px] text-muted">{t.oneOfAKind}</span>}
             </div>
+            {local && p.brand && (
+              <span className="text-sm">
+                {t.brand}:{" "}
+                <Link href={`/local?brand=${encodeURIComponent(p.brand)}`} className="font-semibold text-accent-dark underline">
+                  {p.brand}
+                </Link>
+              </span>
+            )}
             {p.number && (
               <span className="text-[13px] text-muted">
                 {t.productNo}: <span className="font-mono text-ink">{serialNo("B", p.number)}</span>
@@ -71,6 +89,15 @@ export default async function ProductPage({ params }: { params: Params }) {
             )}
           </div>
 
+          {local ? (
+            <div className="flex flex-col gap-2.5 rounded-3xl bg-olive-soft p-5">
+              <strong className="text-base text-olive-ink">{t.localBadge}</strong>
+              <p className="text-sm leading-relaxed text-ink-2">{t.localNote}</p>
+              <p className="text-sm font-semibold">
+                {p.leadDays ? `${t.madeToOrder} · ${p.leadDays} ${t.days}` : t.readyToShip}
+              </p>
+            </div>
+          ) : (
           <div className="flex flex-col gap-3.5 rounded-3xl bg-paper p-5">
             <div className="flex items-center justify-between gap-3">
               <strong className="text-sm">{t.condition}</strong>
@@ -84,6 +111,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             </div>
             <p className="text-sm leading-relaxed text-ink-2">{p.gradeNote ?? G[p.grade].desc}</p>
           </div>
+          )}
 
           {facts.length > 0 && (
             <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line" style={{ gridTemplateColumns: `repeat(${facts.length}, minmax(0, 1fr))` }}>
@@ -116,7 +144,10 @@ export default async function ProductPage({ params }: { params: Params }) {
             <div className="flex items-center gap-3.5 border-t border-line py-4.5">
               <Avatar initials={initialsOf(seller.name)} size={56} />
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-xs text-muted">{t.seller}</span>
+                <span className="flex items-center gap-2 text-xs text-muted">
+                  {t.seller}
+                  {local && <span className="rounded-full bg-olive-soft px-2 py-0.5 text-[11px] font-bold text-olive-ink">{t.maker}</span>}
+                </span>
                 <strong className="text-2xl leading-tight font-semibold">{seller.name}</strong>
                 <span className="text-[13px] text-muted">{[seller.city, seller.district].filter(Boolean).join(", ")}</span>
               </div>

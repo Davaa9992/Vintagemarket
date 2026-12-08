@@ -15,6 +15,17 @@ export const CATEGORIES: Pick<Category, "slug" | "image">[] = [
   { slug: "toys", image: "/items/car.svg" },
 ];
 
+/** Дотоодын үйлдвэрлэлийн жишээ ангиллууд (backend-ийн LOCAL_CATEGORIES-тай ижил) */
+export const LOCAL_CATEGORIES: Pick<Category, "slug" | "image" | "name" | "nameEn">[] = [
+  { slug: "mn-craft", name: "Гар урлал", nameEn: "Handicrafts", image: "/items/bracelet.svg" },
+  { slug: "mn-wool", name: "Ноолуур, ноосон эдлэл", nameEn: "Cashmere & Wool", image: "/items/deel.svg" },
+  { slug: "mn-leather", name: "Арьсан эдлэл", nameEn: "Leather Goods", image: "/items/bag.svg" },
+  { slug: "mn-fashion", name: "Хувцас, загвар", nameEn: "Clothing & Fashion", image: "/items/denim.svg" },
+  { slug: "mn-beauty", name: "Гоо сайхан", nameEn: "Beauty & Care", image: "/items/jug.svg" },
+  { slug: "mn-food", name: "Хүнс, амттан", nameEn: "Food & Treats", image: "/items/jug.svg" },
+  { slug: "mn-home", name: "Гэр ахуй", nameEn: "Home & Living", image: "/items/chest.svg" },
+];
+
 /** Жишээ зарагчид (backend-ийн seedData-тай ижил) */
 const SELLERS: Record<string, ProductSeller> = {
   ganbold: { id: "ganbold", name: "Д. Ганболд", city: "Улаанбаатар", district: "Сүхбаатар дүүрэг" },
@@ -99,9 +110,57 @@ export const PRODUCTS: Product[] = ROWS.map((r, i) => {
     color: d.color,
     measurements: d.measurements ?? [],
     status: "available",
+    kind: "vintage",
     createdAt: new Date(Date.UTC(2026, 10, 18 - i)).toISOString(),
   };
 });
+
+/** Монгол бүтээгдэхүүний жишээ бараа (шинэ, элэгдлийн зэрэглэлгүй) */
+const LOCAL: Omit<Product, "id" | "tone" | "measurements" | "status" | "createdAt" | "era" | "decade" | "grade">[] = [
+  {
+    slug: "mn-leather-bag",
+    name: "Арьсан мөрөвч цүнх, гар оёдолтой",
+    description: "Монгол үхрийн арьсаар гараар оёсон мөрөвч цүнх. Өнгө, урт оосрыг захиалгаар өөрчилж болно.",
+    category: "mn-leather",
+    categoryName: { mn: "Арьсан эдлэл", en: "Leather Goods" },
+    kind: "local",
+    leadDays: 7,
+    brand: "Saran Leather",
+    price: 165000,
+    images: ["/items/bag.svg"],
+    seller: { id: "saran", name: "Э. Саран", city: "Хархорин" },
+    material: "Үхрийн арьс, лааны утас",
+    color: "Хүрэн",
+  },
+  {
+    slug: "mn-silver-bracelet",
+    name: "Мөнгөн бугуйвч, хээтэй",
+    description: "Уламжлалт хээгээр гараар сийлсэн мөнгөн бугуйвч. Бэлэн байгаа, шууд илгээнэ.",
+    category: "mn-craft",
+    categoryName: { mn: "Гар урлал", en: "Handicrafts" },
+    kind: "local",
+    leadDays: 0,
+    brand: "Говийн мөнгө",
+    price: 210000,
+    images: ["/items/bracelet.svg"],
+    seller: { id: "oyun", name: "Б. Оюун", city: "Даланзадгад" },
+    material: "925 мөнгө",
+  },
+];
+
+PRODUCTS.push(
+  ...LOCAL.map((p, i) => ({
+    ...p,
+    id: `h${String(i + 1).padStart(3, "0")}`,
+    tone: i + 1,
+    era: "",
+    decade: "old" as const,
+    grade: "A" as const,
+    measurements: [],
+    status: "available" as const,
+    createdAt: new Date(Date.UTC(2026, 11, 5 - i)).toISOString(),
+  })),
+);
 
 export const SELLER_ORDERS: SellerOrder[] = [
   { id: "VM-261118-0042", items: "Ноосон дээл, Мөнгөн бугуйвч", buyer: "Б. Батболд", total: 540000, status: "paid" },

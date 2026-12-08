@@ -58,3 +58,14 @@ describe('productMiddleware listing as an individual (no shop)', () => {
         assert.ok(!run('POST', { ...base, images: [photo], city: 'x'.repeat(61) }).passed)
     })
 })
+
+describe('productMiddleware local lead time', () => {
+    const photo2 = 'http://localhost:5000/uploads/images/felt.jpg'
+    it('accepts 0-120 whole days', () => {
+        assert.ok(run('POST', { ...base, images: [photo2], lead_days: 0 }).passed)
+        assert.ok(run('POST', { ...base, images: [photo2], lead_days: 14 }).passed)
+    })
+    it('rejects negative, fractional or too long lead time', () => {
+        for (const v of [-1, 2.5, 121, '7']) assert.ok(!run('POST', { ...base, images: [photo2], lead_days: v }).passed, String(v))
+    })
+})

@@ -63,6 +63,11 @@ export const createMyProduct = async (req: Request, res: Response): Promise<void
             res.badRequest(new Error('Ангилал олдсонгүй'))
             return
         }
+        // Дэлгүүр байхгүй: Монгол бүтээгдэхүүн брэндээр ангилагдана
+        if ((await CategoryService.kindOf(data.category_id)) === 'local' && !String(data.brand ?? '').trim()) {
+            res.badRequest(new Error('Монгол бүтээгдэхүүнд брэндийн нэр оруулна уу'))
+            return
+        }
         res.respondWithData(await ProductService.createProduct(await withSeller(req, data)))
     } catch (error) {
         fail(res, error)

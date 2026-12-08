@@ -2,6 +2,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { categoryLabel, GRADE_NAMES } from "@/lib/i18n";
+import type { BrandCount } from "@/lib/api";
 import type { Category } from "@/lib/types";
 import { formatMNT } from "@/lib/format";
 import { CloseIcon, SearchIcon } from "./icons";
@@ -32,7 +33,19 @@ function useParams() {
   return { sp, get, push, toggle };
 }
 
-export function ProductFilters({ categories, counts }: { categories: Category[]; counts: Record<string, number> }) {
+/** grades=false: дотоодын бараанд нөхцлийн шүүлтүүр байхгүй (бүгд шинэ) */
+export function ProductFilters({
+  categories,
+  counts,
+  grades: showGrades = true,
+  brands,
+}: {
+  categories: Category[];
+  counts: Record<string, number>;
+  grades?: boolean;
+  /** Монгол бүтээгдэхүүн: брэндээр шүүх (нэгийг сонгоно) */
+  brands?: BrandCount[];
+}) {
   const { lang, t } = useLang();
   const { sp, get, push, toggle } = useParams();
   const [open, setOpen] = useState(false);
@@ -68,7 +81,7 @@ export function ProductFilters({ categories, counts }: { categories: Category[];
         </button>
         <button
           type="button"
-          onClick={() => push((p) => ["category", "grade", "era", "min", "max", "q"].forEach((k) => p.delete(k)))}
+          onClick={() => push((p) => ["category", "grade", "era", "brand", "min", "max", "q"].forEach((k) => p.delete(k)))}
           className="min-h-11 cursor-pointer text-[13px] font-semibold text-olive underline"
         >
           {t.clear}
@@ -85,6 +98,22 @@ export function ProductFilters({ categories, counts }: { categories: Category[];
             </label>
           ))}
         </fieldset>
+        {brands && brands.length > 0 && (
+          <fieldset className={fs}>
+            <legend className={legend}>{t.brands}</legend>
+            {brands.map((b) => {
+              const on = (sp.get("brand") ?? "").toLowerCase() === b.brand.toLowerCase();
+              return (
+                <label key={b.brand} className={ck}>
+                  <input type="checkbox" className={box} checked={on} onChange={() => push((p) => (on ? p.delete("brand") : p.set("brand", b.brand)))} />
+                  <span className="flex-1">{b.brand}</span>
+                  <span className="text-[13px] text-faint">{b.count}</span>
+                </label>
+              );
+            })}
+          </fieldset>
+        )}
+        {showGrades && (
         <fieldset className={fs}>
           <legend className={legend}>{t.condition}</legend>
           {GRADES.map((g) => (
@@ -95,6 +124,7 @@ export function ProductFilters({ categories, counts }: { categories: Category[];
             </label>
           ))}
         </fieldset>
+        )}
         <fieldset className={fs}>
           <legend className={legend}>{t.price}</legend>
           <form action={applyPrice} className="flex flex-col gap-2.5" key={`${sp.get("min")}-${sp.get("max")}`}>
@@ -130,6 +160,8 @@ export function ActiveChips({ categories }: { categories: Category[] }) {
       .filter((g): g is (typeof GRADES)[number] => (GRADES as readonly string[]).includes(g))
       .map((g) => ({ label: `${GRADE_STARS[g]}★ · ${GRADE_NAMES[lang][g].short}`, remove: () => toggle("grade", g) })),
   ];
+  const brand = sp.get("brand");
+  if (brand) chips.push({ label: `${t.brand}: ${brand}`, remove: () => push((p) => p.delete("brand")) });
   const min = sp.get("min");
   const max = sp.get("max");
   if (min || max)

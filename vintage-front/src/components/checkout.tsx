@@ -172,10 +172,14 @@ export function Checkout({
                             <Link href={`/products/${it.slug}`} className="text-[22px] leading-tight">
                               {it.name}
                             </Link>
-                            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-muted">
-                              <StarRating grade={it.grade} label={t.condition} word={GRADE_NAMES[lang][it.grade].short} size={13} />
-                              <span className="whitespace-nowrap">{GRADE_NAMES[lang][it.grade].short}</span>
-                            </span>
+                            {it.kind === "local" ? (
+                              <span className="text-[13px] font-semibold text-olive-ink">{t.localBadge}</span>
+                            ) : (
+                              <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-muted">
+                                <StarRating grade={it.grade} label={t.condition} word={GRADE_NAMES[lang][it.grade].short} size={13} />
+                                <span className="whitespace-nowrap">{GRADE_NAMES[lang][it.grade].short}</span>
+                              </span>
+                            )}
                             <button
                               type="button"
                               onClick={() => removeFromCart(it.id)}

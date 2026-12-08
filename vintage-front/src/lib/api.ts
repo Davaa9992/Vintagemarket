@@ -4,7 +4,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { CATEGORY_NAMES } from "./i18n";
-import { CATEGORIES, PRODUCTS } from "./mock-data";
+import { CATEGORIES, LOCAL_CATEGORIES, PRODUCTS } from "./mock-data";
 import type {
   Category,
   CategorySlug,
@@ -13,6 +13,7 @@ import type {
   OrderResult,
   OrderView,
   Product,
+  ProductKind,
   ProductQuery,
   SellerOrder,
   SellerOrderStatus,
@@ -72,6 +73,9 @@ export interface BackendProduct {
   category_id?: { slug?: string; name?: string; name_en?: string } | string;
   seller_id?: string;
   seller_name?: string;
+  kind?: string;
+  lead_days?: number;
+  brand?: string;
   city?: string;
   district?: string;
   price: number;
@@ -109,6 +113,8 @@ export function mapProduct(p: BackendProduct, i = 0): Product {
     description: p.description ?? "",
     gradeNote: p.grade_note || undefined,
     category,
+    kind: p.kind === "local" ? "local" : "vintage",
+    leadDays: typeof p.lead_days === "number" ? p.lead_days : undefined,
     categoryName: cat?.name ? { mn: cat.name, en: cat.name_en || undefined } : undefined,
     era: p.era ?? "",
     decade: (DECADES as readonly string[]).includes(p.decade ?? "") ? (p.decade as Decade) : "old",
@@ -118,6 +124,7 @@ export function mapProduct(p: BackendProduct, i = 0): Product {
     tone: i % 4,
     seller: { id: p.seller_id ?? "", name: p.seller_name ?? "", city: p.city || undefined, district: p.district || undefined },
     size: p.size || undefined,
+    brand: p.brand?.trim() || undefined,
     material: p.material || undefined,
     color: p.color || undefined,
     measurements: p.measurements ?? [],
@@ -139,12 +146,14 @@ export function filterProducts(list: Product[], q: ProductQuery): Product[] {
     (p) =>
       p.status !== "draft" &&
       isPublicCategory(p) &&
+      p.kind === (q.kind ?? "vintage") &&
       (!q.categories?.length || q.categories.includes(p.category)) &&
       (!q.grades?.length || q.grades.includes(p.grade)) &&
       (!q.decades?.length || q.decades.includes(p.decade)) &&
       (q.minPrice === undefined || p.price >= q.minPrice) &&
       (q.maxPrice === undefined || p.price <= q.maxPrice) &&
       (!q.seller || p.seller.id === q.seller) &&
+      (!q.brand || p.brand?.toLowerCase() === q.brand.toLowerCase()) &&
       (!needle || `${p.name} ${p.era} ${p.description}`.toLowerCase().includes(needle)),
   );
   if (q.sort === "low") out = [...out].sort((a, b) => a.price - b.price);
@@ -159,6 +168,8 @@ function toSearch(q: ProductQuery): string {
   if (q.grades?.length) s.set("grade", q.grades.join(","));
   if (q.decades?.length) s.set("era", q.decades.join(","));
   if (q.seller) s.set("seller", q.seller);
+  if (q.kind) s.set("kind", q.kind);
+  if (q.brand) s.set("brand", q.brand);
   if (q.q?.trim()) s.set("search", q.q.trim());
   if (q.minPrice !== undefined) s.set("min_price", String(q.minPrice));
   if (q.maxPrice !== undefined) s.set("max_price", String(q.maxPrice));
@@ -204,6 +215,7 @@ export interface BackendCategory {
   visible?: boolean;
   product_count?: number;
   total_count?: number;
+  kind?: string;
 }
 
 /** Зураггүй ангилалд сайтын жишээ зураг */
@@ -220,29 +232,65 @@ export function mapCategory(c: BackendCategory): Category {
     visible: c.visible !== false,
     position: c.position,
     count: c.product_count,
+    kind: c.kind === "local" ? "local" : "vintage",
   };
 }
 
-/** Нийтэд харагдах ангиллууд (админы тохируулсан дарааллаар). Нэг хүсэлтэд нэг удаа татна */
-export const getCategories = cache(async (): Promise<Category[]> => {
-  if (!hasBackend) {
-    return CATEGORIES.filter((c) => !HOME_HIDDEN_CATEGORIES.includes(c.slug)).map((c, i) => ({
-      ...c,
-      name: CATEGORY_NAMES.mn[c.slug],
-      nameEn: CATEGORY_NAMES.en[c.slug],
-      visible: true,
-      position: i + 1,
-      count: PRODUCTS.filter((p) => p.category === c.slug && p.status === "available").length,
-    }));
-  }
+/** Жишээ горимын ангиллууд */
+function mockCategories(kind: ProductKind | "all"): Category[] {
+  const count = (slug: string) => PRODUCTS.filter((p) => p.category === slug && p.status === "available").length;
+  const vintage: Category[] = CATEGORIES.filter((c) => !HOME_HIDDEN_CATEGORIES.includes(c.slug)).map((c, i) => ({
+    ...c,
+    name: CATEGORY_NAMES.mn[c.slug],
+    nameEn: CATEGORY_NAMES.en[c.slug],
+    visible: true,
+    position: i + 1,
+    count: count(c.slug),
+    kind: "vintage",
+  }));
+  const local: Category[] = LOCAL_CATEGORIES.map((c, i) => ({ ...c, visible: true, position: 100 + i, count: count(c.slug), kind: "local" }));
+  return kind === "vintage" ? vintage : kind === "local" ? local : [...vintage, ...local];
+}
+
+/**
+ * Нийтэд харагдах ангиллууд (админы тохируулсан дарааллаар). Нэг хүсэлтэд нэг удаа татна.
+ * kind: vintage (анхдагч) = хуучин бараа, local = дотоодын үйлдвэрлэл, all = хоёулаа (бараа нэмэх форм)
+ */
+export const getCategories = cache(async (kind: ProductKind | "all" = "vintage"): Promise<Category[]> => {
+  if (!hasBackend) return mockCategories(kind);
   try {
-    return (await apiGet<BackendCategory[]>("/category")).map(mapCategory);
+    return (await apiGet<BackendCategory[]>(`/category?kind=${kind}`)).map(mapCategory);
   } catch (e) {
     unstable_rethrow(e);
     console.error("[api] categories:", e);
     return [];
   }
 });
+
+export interface BrandCount {
+  brand: string;
+  count: number;
+}
+
+/** Монгол бүтээгдэхүүний брэндүүд (дэлгүүргүй: брэндээр ангилна), барааны тоотой */
+export async function getBrands(kind: ProductKind = "local"): Promise<BrandCount[]> {
+  if (!hasBackend) {
+    const m = new Map<string, BrandCount>();
+    for (const p of PRODUCTS)
+      if (p.kind === kind && p.brand && p.status === "available") {
+        const k = p.brand.toLowerCase();
+        m.set(k, { brand: m.get(k)?.brand ?? p.brand, count: (m.get(k)?.count ?? 0) + 1 });
+      }
+    return [...m.values()].sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand));
+  }
+  try {
+    return await apiGet<BrandCount[]>(`/product/brands?kind=${kind}`);
+  } catch (e) {
+    unstable_rethrow(e);
+    console.error("[api] brands:", e);
+    return [];
+  }
+}
 
 // ---- Миний бараа, борлуулалт (token шаардлагатай, server талаас) ----
 

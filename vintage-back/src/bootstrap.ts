@@ -9,10 +9,13 @@ import mongoose from 'mongoose'
 import logger from '@root/loaders/logger'
 import { CategoryService } from '@root/services'
 
-/** Ангилал хоосон бол (анх удаа) анхны жагсаалтаар үүсгэнэ */
+/** Ангилал хоосон бол (анх удаа) анхны жагсаалтаар, дотоодын үйлдвэрлэлийн ангилал байхгүй бол түүнийг үүсгэнэ */
 const seedCategories = (): void => {
     CategoryService.ensureDefaults()
         .then((n) => n && logger.info(`Ангиллууд үүслээ: ${n}`))
+        // Дотоодын үйлдвэрлэлийн ангиллууд (хуучин өгөгдлийн санд ч нэг удаа нэмэгдэнэ)
+        .then(() => CategoryService.ensureLocalDefaults())
+        .then((n) => n && logger.info(`Дотоодын үйлдвэрлэлийн ангиллууд үүслээ: ${n}`))
         .catch((error) => logger.error(error))
 }
 

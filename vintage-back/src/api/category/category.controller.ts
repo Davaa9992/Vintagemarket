@@ -1,26 +1,32 @@
 import { Request, Response } from 'express'
 import { Types } from 'mongoose'
 import logger from '@root/loaders/logger'
+import { PRODUCT_KINDS, ProductKind } from '@root/interfaces'
 import { CategoryService } from '@root/services'
 import { CategoryInput } from '@root/services/category.service'
 import { FormatHelpers } from '@root/utils'
 
 const cleanName = (v: unknown): string => String(v ?? '').trim().replace(/\s+/g, ' ')
 
-/** Нийтэд: зөвхөн харагдах ангиллууд */
-export const getCategories = async (_req: Request, res: Response): Promise<void> => {
+/** ?kind=vintage|local|all. Анхдагч нь хуучин бараа (дотоодын үйлдвэрлэлтай холихгүй) */
+const queryKind = (v: unknown): ProductKind | undefined =>
+    v === 'all' ? undefined : PRODUCT_KINDS.includes(v as ProductKind) ? (v as ProductKind) : 'vintage'
+
+/** Нийтэд: зөвхөн харагдах ангиллууд. ?kind=local дотоодын үйлдвэрлэл, ?kind=all бүгд */
+export const getCategories = async (req: Request, res: Response): Promise<void> => {
     try {
-        res.respondWithData(await CategoryService.getCategories())
+        res.respondWithData(await CategoryService.getCategories(false, queryKind(req.query.kind)))
     } catch (error) {
         logger.error(error)
         res.internalError(error as Error)
     }
 }
 
-/** Админд: нуусан ангилал болон бүх барааны тоо */
-export const getAllCategories = async (_req: Request, res: Response): Promise<void> => {
+/** Админд: нуусан ангилал болон бүх барааны тоо. ?kind=vintage|local (хоосон бол бүгд) */
+export const getAllCategories = async (req: Request, res: Response): Promise<void> => {
     try {
-        res.respondWithData(await CategoryService.getCategories(true))
+        const kind = PRODUCT_KINDS.includes(req.query.kind as ProductKind) ? (req.query.kind as ProductKind) : undefined
+        res.respondWithData(await CategoryService.getCategories(true, kind))
     } catch (error) {
         logger.error(error)
         res.internalError(error as Error)
@@ -38,10 +44,11 @@ const readInput = (body: Record<string, unknown>): CategoryInput => {
     return data
 }
 
-/** { name, name_en?, slug?, image?, position?, visible? } */
+/** { name, name_en?, slug?, image?, position?, visible?, kind? }. Төрлийг зөвхөн үүсгэхэд сонгоно */
 export const createCategory = async (req: Request, res: Response): Promise<void> => {
     try {
         const data = readInput(req.body)
+        data.kind = req.body.kind === 'local' ? 'local' : 'vintage'
         const slug = FormatHelpers.slugify(String(req.body.slug || req.body.name_en || data.name))
         if (!slug) {
             res.badRequest(new Error('Хаяг (slug) буруу байна'))

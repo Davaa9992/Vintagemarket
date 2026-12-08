@@ -15,6 +15,8 @@ export interface CartItem {
   sellerName?: string;
   sellerCity?: string;
   grade: Product["grade"];
+  /** Хуучин сагсанд байхгүй бол vintage */
+  kind?: Product["kind"];
 }
 
 const EMPTY_CART: CartItem[] = [];
@@ -39,6 +41,7 @@ export function addToCart(p: Product) {
             sellerName: p.seller.name,
             sellerCity: p.seller.city,
             grade: p.grade,
+            kind: p.kind,
           },
         ],
   );

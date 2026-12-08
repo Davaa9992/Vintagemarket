@@ -12,7 +12,7 @@ type Params = Promise<{ id: string }>;
 export default async function EditListing({ params }: { params: Params }) {
   const { id } = await params;
   const ctx = await getSellerContext(`/seller/products/${id}`);
-  const [{ t }, categories] = await Promise.all([getDict(), getCategories()]);
+  const [{ t }, categories] = await Promise.all([getDict(), getCategories("all")]);
   const product =
     ctx.mode === "live" ? await getSellerProduct(ctx.token, id) : PRODUCTS.find((p) => p.id === id && p.seller.id === DEMO_SELLER);
   if (!product) notFound();

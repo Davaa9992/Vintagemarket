@@ -1,9 +1,14 @@
 import { Types } from 'mongoose'
 import { Category, Product } from '@root/models'
-import { DEFAULT_CATEGORIES, VISIBLE_BY_DEFAULT } from '@root/interfaces'
+import { DEFAULT_CATEGORIES, LOCAL_CATEGORIES, ProductKind, VISIBLE_BY_DEFAULT } from '@root/interfaces'
 
 /** visible талбаргүй хуучин бичлэг харагдана гэж үзнэ */
 export const VISIBLE = { visible: { $ne: false } }
+
+/**
+ * Төрлөөр шүүх нөхцөл. kind талбаргүй хуучин бичлэг (ангилал, бараа) хуучин бараа гэж тооцогдоно
+ */
+export const kindFilter = (kind: ProductKind) => (kind === 'local' ? { kind: 'local' } : { kind: { $ne: 'local' } })
 
 export interface CategoryInput {
     name?: string
@@ -12,15 +17,17 @@ export interface CategoryInput {
     image?: string
     position?: number
     visible?: boolean
+    kind?: ProductKind
 }
 
 /**
  * Ангиллууд дарааллаар. Нийтэд зөвхөн харагдах, нийтлэгдсэн барааны тоотой.
  * Админд бүгд, мөн бүх барааны тоо (ноорог, зарагдсан орно)
  */
-const getCategories = async (admin = false) => {
+const getCategories = async (admin = false, kind?: ProductKind) => {
+    const filter = { ...(admin ? {} : VISIBLE), ...(kind ? kindFilter(kind) : {}) }
     const [categories, counts, totals] = await Promise.all([
-        Category.find(admin ? {} : VISIBLE)
+        Category.find(filter)
             .sort({ position: 1, name: 1 })
             .lean(),
         Product.aggregate<{ _id: Types.ObjectId; total: number }>([
@@ -34,6 +41,7 @@ const getCategories = async (admin = false) => {
     return categories.map((c) => ({
         ...c,
         visible: c.visible !== false,
+        kind: c.kind === 'local' ? 'local' : 'vintage',
         product_count: byId.get(String(c._id)) ?? 0,
         ...(admin ? { total_count: allById.get(String(c._id)) ?? 0 } : {})
     }))
@@ -47,6 +55,13 @@ const findBySlug = async (slug: string, exceptId?: Types.ObjectId) =>
     Category.findOne({ slug, ...(exceptId ? { _id: { $ne: exceptId } } : {}) }).lean()
 
 const exists = async (id: Types.ObjectId): Promise<boolean> => !!(await Category.exists({ _id: id }))
+
+/** Ангиллын төрөл (олдохгүй бол undefined) */
+const kindOf = async (id: Types.ObjectId): Promise<ProductKind | undefined> => {
+    const c = await Category.findById(id).select('kind').lean()
+    if (!c) return undefined
+    return c.kind === 'local' ? 'local' : 'vintage'
+}
 
 /** Зарагч зөвхөн харагдах ангилалд бараа нэмнэ */
 const isVisible = async (id: Types.ObjectId): Promise<boolean> => !!(await Category.exists({ _id: id, ...VISIBLE }))
@@ -76,6 +91,32 @@ const ensureDefaults = async (): Promise<number> => {
     return DEFAULT_CATEGORIES.length
 }
 
-const CategoryService = { getCategories, hiddenIds, findBySlug, exists, isVisible, createCategory, updateCategory, deleteCategory, ensureDefaults }
+/**
+ * Дотоодын үйлдвэрлэлийн ангилал нэг ч байхгүй бол анхны 5 ангиллыг үүсгэнэ (хуучин өгөгдлийн санд ч).
+ * Давхцах slug-тайг алгасна
+ */
+const ensureLocalDefaults = async (): Promise<number> => {
+    if (await Category.exists({ kind: 'local' })) return 0
+    const taken = new Set((await Category.find({ slug: { $in: LOCAL_CATEGORIES.map((c) => c.slug) } }).select('slug').lean()).map((c) => c.slug))
+    const last = await Category.findOne().sort({ position: -1 }).select('position').lean()
+    const start = (last?.position ?? 0) + 1
+    const rows = LOCAL_CATEGORIES.filter((c) => !taken.has(c.slug)).map((c, i) => ({ ...c, kind: 'local', position: start + i, visible: true }))
+    if (rows.length) await Category.insertMany(rows)
+    return rows.length
+}
+
+const CategoryService = {
+    getCategories,
+    hiddenIds,
+    findBySlug,
+    exists,
+    kindOf,
+    isVisible,
+    createCategory,
+    updateCategory,
+    deleteCategory,
+    ensureDefaults,
+    ensureLocalDefaults
+}
 
 export default CategoryService

@@ -34,3 +34,14 @@ describe('categoryMiddleware', () => {
         assert.strictEqual(run('PATCH', { image: '' }), true)
     })
 })
+
+describe('categoryMiddleware kind', () => {
+    it('lets a new category be local or vintage', () => {
+        assert.strictEqual(run('POST', { name: 'Эсгий', kind: 'local' }), true)
+        assert.strictEqual(run('POST', { name: 'Хувцас', kind: 'vintage' }), true)
+        assert.match(String(run('POST', { name: 'X', kind: 'new' })), /төрөл/)
+    })
+    it('does not let kind change after creation', () => {
+        assert.match(String(run('PATCH', { kind: 'local' })), /солих боломжгүй/)
+    })
+})
