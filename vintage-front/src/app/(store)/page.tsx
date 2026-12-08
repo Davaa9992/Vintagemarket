@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NewInTabs } from "@/components/new-in-tabs";
 import { SearchIcon } from "@/components/icons";
+import { LocalShowcase } from "@/components/local-showcase";
 import { ProductArt } from "@/components/product-art";
 import { getCategories, getProducts } from "@/lib/api";
 import { categoryLabel } from "@/lib/i18n";
@@ -8,7 +9,13 @@ import { getDict } from "@/lib/lang";
 
 export default async function HomePage() {
   const { lang, t } = await getDict();
-  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
+  // Монгол бүтээгдэхүүн: хуучин бараатай холилдохгүй, тусдаа дэд хэсэгт
+  const [products, categories, localProducts, localCategories] = await Promise.all([
+    getProducts(),
+    getCategories(),
+    getProducts({ kind: "local" }),
+    getCategories("local"),
+  ]);
   // Hero зураг тавилгын ангилал руу (нуусан бол бүх бараа руу)
   const heroCat = categories.find((c) => c.slug === "home");
 
@@ -75,6 +82,8 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
+
+        <LocalShowcase products={localProducts} categories={localCategories} lang={lang} t={t} />
 
         {/* New in */}
         <section className="container-vm pt-16">

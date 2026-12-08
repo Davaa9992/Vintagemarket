@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductFilters, ActiveChips, SearchBox, SortSelect } from "@/components/product-filters";
+import { LocalCategoryChips } from "@/components/local-showcase";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { getBrands, getCategories, getProducts } from "@/lib/api";
 import { categoryLabel } from "@/lib/i18n";
@@ -58,23 +59,28 @@ export default async function LocalPage({ searchParams }: { searchParams: SP }) 
         ) : null}
         <span className="text-ink">{title}</span>
       </nav>
-      <div className="mt-4 mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div className="flex max-w-[640px] flex-col gap-3">
-          <div className="flex flex-wrap items-baseline gap-4">
-            <h1 className="text-[clamp(40px,5vw,56px)] leading-none font-bold tracking-tight">{title}</h1>
-            <span className="text-sm text-muted">
-              {products.length} {t.itemsCount}
-            </span>
+      {/* Дэд хэсгийн баннер: Vintage Mongolia доторх шинэ барааны хэсэг */}
+      <div className="mt-4 flex flex-col gap-5 rounded-[32px] bg-accent-soft p-5 sm:p-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex max-w-[640px] flex-col gap-2.5">
+            <span className="eyebrow">{t.localEyebrow}</span>
+            <div className="flex flex-wrap items-baseline gap-4">
+              <h1 className="text-[clamp(36px,5vw,56px)] leading-none font-bold tracking-tight">{title}</h1>
+              <span className="text-sm text-muted">
+                {products.length} {t.itemsCount}
+              </span>
+            </div>
+            <p className="text-[15px] text-ink-2">{t.localIntro}</p>
           </div>
-          <p className="text-[15px] text-ink-2">{t.localIntro}</p>
-          <Link href="/seller/products/new?kind=local" className="text-sm font-semibold text-olive underline">
-            {t.sellLocal} →
+          <Link href="/seller/products/new?kind=local" className="btn-primary">
+            {t.sellLocal}
           </Link>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <SearchBox />
-          <SortSelect />
-        </div>
+        <LocalCategoryChips categories={categories} lang={lang} active={query.categories?.length === 1 ? query.categories[0] : undefined} />
+      </div>
+      <div className="mt-6 mb-8 flex flex-wrap items-center justify-end gap-3">
+        <SearchBox />
+        <SortSelect />
       </div>
 
       <div className="flex flex-wrap items-start gap-x-12 gap-y-6">

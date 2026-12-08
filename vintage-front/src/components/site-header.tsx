@@ -55,11 +55,9 @@ export async function SiteHeader({ lang, t }: { lang: Lang; t: Dict }) {
             {categoryLabel(c, lang)}
           </Link>
         ))}
-        <span aria-hidden className="text-line">
-          |
-        </span>
-        <Link href="/local" className="font-bold text-accent-dark">
+        <Link href="/local" className="inline-flex items-center gap-1.5">
           {t.local}
+          <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] leading-none font-bold text-on-ink">{t.newBadge}</span>
         </Link>
       </nav>
     </HeaderShell>
